@@ -1,0 +1,45 @@
+# Binaries
+gateway/bin/
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go
+gateway/vendor/
+
+# Node
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+
+# Terraform
+infra/**/.terraform/
+infra/**/*.tfstate
+infra/**/*.tfstate.backup
+infra/**/*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Secrets
+*.pem
+*.key
+credentials.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

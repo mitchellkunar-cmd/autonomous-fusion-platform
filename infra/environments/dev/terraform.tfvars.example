@@ -1,0 +1,10 @@
+# OCI Tenancy Configuration
+tenancy_ocid     = "ocid1.tenancy.oc1..aaaaaaaexample"
+compartment_ocid = "ocid1.compartment.oc1..aaaaaaaexample"
+region           = "us-ashburn-1"
+
+# SSH Access
+ssh_public_key = "ssh-rsa AAAAB3NzaC1yc2EAAA... user@host"
+
+# Object Storage
+object_storage_namespace = "your-namespace"
