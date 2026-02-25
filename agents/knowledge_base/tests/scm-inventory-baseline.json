@@ -1,0 +1,77 @@
+{
+  "suite_id": "scm-inventory-baseline",
+  "display_name": "SCM Inventory Baseline",
+  "module": "scm_inventory",
+  "tests": [
+    {
+      "test_id": "REG_INV_ORG_EXISTS",
+      "test_name": "Verify Inventory Organizations endpoint is accessible",
+      "module": "scm_inventory",
+      "test_type": "REGRESSION",
+      "description": "Confirms the inventoryOrganizations REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200 with items array",
+      "created_from": "baseline",
+      "tags": ["scm_inventory", "baseline"]
+    },
+    {
+      "test_id": "REG_INV_SUBINV_EXISTS",
+      "test_name": "Verify Subinventories endpoint is accessible",
+      "module": "scm_inventory",
+      "test_type": "REGRESSION",
+      "description": "Confirms the subinventories child REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/1/child/Subinventories",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200 with items array",
+      "created_from": "baseline",
+      "tags": ["scm_inventory", "baseline"]
+    },
+    {
+      "test_id": "REG_INV_UOM_EXISTS",
+      "test_name": "Verify Units of Measure endpoint is accessible",
+      "module": "scm_inventory",
+      "test_type": "REGRESSION",
+      "description": "Confirms the unitsOfMeasure REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/unitsOfMeasure",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["scm_inventory", "baseline"]
+    },
+    {
+      "test_id": "REG_INV_ITEM_CLASS_EXISTS",
+      "test_name": "Verify Item Classes endpoint is accessible",
+      "module": "scm_inventory",
+      "test_type": "REGRESSION",
+      "description": "Confirms the itemClasses REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/itemClasses",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["scm_inventory", "baseline"]
+    },
+    {
+      "test_id": "REG_INV_TRANSACTIONS_EXISTS",
+      "test_name": "Verify Inventory Transactions endpoint is accessible",
+      "module": "scm_inventory",
+      "test_type": "REGRESSION",
+      "description": "Confirms the inventoryTransactions REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryTransactions",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["scm_inventory", "baseline"]
+    }
+  ]
+}

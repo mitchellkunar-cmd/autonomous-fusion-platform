@@ -1,0 +1,367 @@
+{
+  "module": "cx",
+  "display_name": "Customer Experience",
+  "subject_areas": [
+    {
+      "description": "Sales lead records including scoring, status tracking, and customer associations",
+      "columns": [
+        {
+          "name": "LeadId",
+          "display_name": "Lead ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the sales lead record",
+          "folder": "Lead"
+        },
+        {
+          "name": "LeadNumber",
+          "display_name": "Lead Number",
+          "data_type": "VARCHAR",
+          "description": "User-facing lead number used for reference and lookups",
+          "folder": "Lead"
+        },
+        {
+          "name": "LeadName",
+          "display_name": "Lead Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name or title of the sales lead",
+          "folder": "Lead"
+        },
+        {
+          "name": "CustomerName",
+          "display_name": "Customer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the customer or prospect associated with the lead",
+          "folder": "Customer"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the lead (OPEN, QUALIFIED, CONVERTED, RETIRED)",
+          "folder": "Lead"
+        },
+        {
+          "name": "LeadScore",
+          "display_name": "Lead Score",
+          "data_type": "NUMBER",
+          "description": "Numeric score indicating the quality or likelihood of conversion",
+          "folder": "Metrics"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time when the lead was created",
+          "folder": "Lead"
+        },
+        {
+          "name": "OwnerName",
+          "display_name": "Owner Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the sales representative who owns the lead",
+          "folder": "Lead"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "IN",
+          "typical_values": [
+            "('OPEN', 'QUALIFIED')"
+          ]
+        },
+        {
+          "column": "CreationDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "MooOpportunityAM"
+      ],
+      "id": "oracle.apps.crm.model.analytics.applicationModule.MklLeadAM",
+      "display_name": "Sales - Leads"
+    },
+    {
+      "description": "Sales opportunity records including pipeline stages, revenue forecasts, and close dates",
+      "columns": [
+        {
+          "name": "OpportunityId",
+          "display_name": "Opportunity ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the opportunity record",
+          "folder": "Opportunity"
+        },
+        {
+          "name": "OpportunityNumber",
+          "display_name": "Opportunity Number",
+          "data_type": "VARCHAR",
+          "description": "User-facing opportunity number used for reference and lookups",
+          "folder": "Opportunity"
+        },
+        {
+          "name": "OpportunityName",
+          "display_name": "Opportunity Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name or title of the sales opportunity",
+          "folder": "Opportunity"
+        },
+        {
+          "name": "CustomerName",
+          "display_name": "Customer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the customer or prospect associated with the opportunity",
+          "folder": "Customer"
+        },
+        {
+          "name": "SalesStage",
+          "display_name": "Sales Stage",
+          "data_type": "VARCHAR",
+          "description": "Current stage of the opportunity in the sales pipeline",
+          "folder": "Pipeline"
+        },
+        {
+          "name": "WinProbability",
+          "display_name": "Win Probability",
+          "data_type": "NUMBER",
+          "description": "Percentage probability of winning the opportunity",
+          "folder": "Pipeline"
+        },
+        {
+          "name": "Revenue",
+          "display_name": "Revenue",
+          "data_type": "NUMBER",
+          "description": "Expected or actual revenue amount for the opportunity",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "ISO currency code for the revenue amount",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CloseDate",
+          "display_name": "Close Date",
+          "data_type": "DATE",
+          "description": "Expected or actual close date for the opportunity",
+          "folder": "Opportunity"
+        },
+        {
+          "name": "OwnerName",
+          "display_name": "Owner Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the sales representative who owns the opportunity",
+          "folder": "Opportunity"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "SalesStage",
+          "operator": "=",
+          "typical_values": [
+            "Negotiation"
+          ]
+        },
+        {
+          "column": "CloseDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        },
+        {
+          "column": "Revenue",
+          "operator": ">",
+          "typical_values": [
+            "0"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "MklLeadAM"
+      ],
+      "id": "oracle.apps.crm.model.analytics.applicationModule.MooOpportunityAM",
+      "display_name": "Sales - Opportunities"
+    },
+    {
+      "description": "Customer service request records including severity, status tracking, and resolution details",
+      "columns": [
+        {
+          "name": "SrId",
+          "display_name": "Service Request ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the service request record",
+          "folder": "Service Request"
+        },
+        {
+          "name": "SrNumber",
+          "display_name": "Service Request Number",
+          "data_type": "VARCHAR",
+          "description": "User-facing service request number used for reference and lookups",
+          "folder": "Service Request"
+        },
+        {
+          "name": "Title",
+          "display_name": "Title",
+          "data_type": "VARCHAR",
+          "description": "Short summary or title describing the service request",
+          "folder": "Service Request"
+        },
+        {
+          "name": "CustomerName",
+          "display_name": "Customer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the customer who raised the service request",
+          "folder": "Customer"
+        },
+        {
+          "name": "SeverityCode",
+          "display_name": "Severity Code",
+          "data_type": "VARCHAR",
+          "description": "Severity level of the service request (CRITICAL, HIGH, MEDIUM, LOW)",
+          "folder": "Service Request"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the service request (OPEN, IN_PROGRESS, RESOLVED, CLOSED)",
+          "folder": "Service Request"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time when the service request was created",
+          "folder": "Dates"
+        },
+        {
+          "name": "ResolutionDate",
+          "display_name": "Resolution Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time when the service request was resolved",
+          "folder": "Dates"
+        },
+        {
+          "name": "AssigneeName",
+          "display_name": "Assignee Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the agent or representative assigned to the service request",
+          "folder": "Service Request"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "IN",
+          "typical_values": [
+            "('OPEN', 'IN_PROGRESS')"
+          ]
+        },
+        {
+          "column": "SeverityCode",
+          "operator": "=",
+          "typical_values": [
+            "CRITICAL"
+          ]
+        },
+        {
+          "column": "CreationDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        }
+      ],
+      "related_subject_areas": [],
+      "id": "oracle.apps.crm.model.analytics.applicationModule.SvcServiceRequestAM",
+      "display_name": "Service - Service Requests"
+    },
+    {
+      "description": "Marketing campaign records including type, budget tracking, and scheduling details",
+      "columns": [
+        {
+          "name": "CampaignId",
+          "display_name": "Campaign ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the marketing campaign record",
+          "folder": "Campaign"
+        },
+        {
+          "name": "CampaignName",
+          "display_name": "Campaign Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name of the marketing campaign",
+          "folder": "Campaign"
+        },
+        {
+          "name": "CampaignType",
+          "display_name": "Campaign Type",
+          "data_type": "VARCHAR",
+          "description": "Type classification of the campaign (EMAIL, EVENT, WEBINAR, SOCIAL)",
+          "folder": "Campaign"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the campaign (ACTIVE, COMPLETED, DRAFT)",
+          "folder": "Campaign"
+        },
+        {
+          "name": "StartDate",
+          "display_name": "Start Date",
+          "data_type": "DATE",
+          "description": "Planned or actual start date of the campaign",
+          "folder": "Dates"
+        },
+        {
+          "name": "EndDate",
+          "display_name": "End Date",
+          "data_type": "DATE",
+          "description": "Planned or actual end date of the campaign",
+          "folder": "Dates"
+        },
+        {
+          "name": "BudgetAmount",
+          "display_name": "Budget Amount",
+          "data_type": "NUMBER",
+          "description": "Total budgeted amount allocated to the campaign",
+          "folder": "Amounts"
+        },
+        {
+          "name": "ActualCost",
+          "display_name": "Actual Cost",
+          "data_type": "NUMBER",
+          "description": "Actual cost incurred for the campaign to date",
+          "folder": "Amounts"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "=",
+          "typical_values": [
+            "ACTIVE"
+          ]
+        },
+        {
+          "column": "StartDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "MklLeadAM"
+      ],
+      "id": "oracle.apps.crm.model.analytics.applicationModule.MktCampaignAM",
+      "display_name": "Marketing - Campaigns"
+    }
+  ]
+}

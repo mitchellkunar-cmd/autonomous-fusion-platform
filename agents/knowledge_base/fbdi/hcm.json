@@ -1,0 +1,105 @@
+{
+  "module": "hcm",
+  "display_name": "Human Capital Management",
+  "templates": [
+    {
+      "template_id": "HcmWorkerImport",
+      "display_name": "Worker Import",
+      "description": "Import new workers including employees, contingent workers, and nonworkers with person, employment, and assignment details",
+      "interface_table": "HRC_LOADING_WORKERS_INT",
+      "sheets": [
+        {
+          "sheet_name": "HcmWorkerImport",
+          "description": "Worker records",
+          "columns": [
+            {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Person number (auto-generated if blank)"},
+            {"name": "EffectiveStartDate", "display_name": "Effective Start Date", "data_type": "DATE", "required": true, "description": "Hire date or assignment start date"},
+            {"name": "LastName", "display_name": "Last Name", "data_type": "VARCHAR", "max_length": 150, "required": true, "description": "Worker last name"},
+            {"name": "FirstName", "display_name": "First Name", "data_type": "VARCHAR", "max_length": 150, "required": true, "description": "Worker first name"},
+            {"name": "MiddleName", "display_name": "Middle Name", "data_type": "VARCHAR", "max_length": 80, "required": false, "description": "Worker middle name"},
+            {"name": "DateOfBirth", "display_name": "Date of Birth", "data_type": "DATE", "required": false, "description": "Worker date of birth"},
+            {"name": "Gender", "display_name": "Gender", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Gender: Male, Female, Not Disclosed"},
+            {"name": "PersonType", "display_name": "Person Type", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Employee, Contingent Worker, Nonworker"},
+            {"name": "LegalEmployer", "display_name": "Legal Employer", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Legal employer name"},
+            {"name": "BusinessUnit", "display_name": "Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Business unit for the assignment"},
+            {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Department name for the assignment"},
+            {"name": "JobName", "display_name": "Job Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Job name for the assignment"},
+            {"name": "GradeName", "display_name": "Grade Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Grade for the assignment"},
+            {"name": "LocationName", "display_name": "Location Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Work location name"},
+            {"name": "ManagerPersonNumber", "display_name": "Manager Person Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Person number of the direct manager"},
+            {"name": "EmailAddress", "display_name": "Email Address", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Work email address"},
+            {"name": "PhoneNumber", "display_name": "Phone Number", "data_type": "VARCHAR", "max_length": 60, "required": false, "description": "Work phone number"},
+            {"name": "AddressLine1", "display_name": "Address Line 1", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Home address line 1"},
+            {"name": "City", "display_name": "City", "data_type": "VARCHAR", "max_length": 60, "required": false, "description": "Home address city"},
+            {"name": "Country", "display_name": "Country", "data_type": "VARCHAR", "max_length": 60, "required": false, "description": "Country code (e.g., US, GB, IN)"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "PersonType": "Employee",
+        "Country": "US"
+      }
+    },
+    {
+      "template_id": "AncAbsenceInterface",
+      "display_name": "Absence Import",
+      "description": "Import absence records for employees including vacation, sick leave, and other absence types",
+      "interface_table": "ANC_ABSENCE_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "AncAbsenceInterface",
+          "description": "Absence records",
+          "columns": [
+            {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Person number of the worker"},
+            {"name": "AbsenceType", "display_name": "Absence Type", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Absence type (e.g., Vacation, Sick Leave, Personal Leave, Jury Duty)"},
+            {"name": "AbsenceReason", "display_name": "Absence Reason", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Reason for the absence"},
+            {"name": "StartDate", "display_name": "Start Date", "data_type": "DATE", "required": true, "description": "Absence start date"},
+            {"name": "EndDate", "display_name": "End Date", "data_type": "DATE", "required": true, "description": "Absence end date"},
+            {"name": "StartTime", "display_name": "Start Time", "data_type": "VARCHAR", "max_length": 5, "required": false, "description": "Start time for partial-day absence (HH:MM)"},
+            {"name": "EndTime", "display_name": "End Time", "data_type": "VARCHAR", "max_length": 5, "required": false, "description": "End time for partial-day absence (HH:MM)"},
+            {"name": "Duration", "display_name": "Duration", "data_type": "NUMBER", "required": false, "description": "Absence duration in days"},
+            {"name": "ApprovalStatus", "display_name": "Approval Status", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Approval status: Submitted, Approved, Rejected"},
+            {"name": "Comments", "display_name": "Comments", "data_type": "VARCHAR", "max_length": 2000, "required": false, "description": "Additional comments for the absence"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "ApprovalStatus": "Approved"
+      }
+    },
+    {
+      "template_id": "HrmGoalInterface",
+      "display_name": "Goal Import",
+      "description": "Import performance goals for workers including target dates, measurements, and alignment",
+      "interface_table": "HRM_GOALS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "HrmGoalInterface",
+          "description": "Goal records",
+          "columns": [
+            {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Person number of the goal owner"},
+            {"name": "GoalName", "display_name": "Goal Name", "data_type": "VARCHAR", "max_length": 400, "required": true, "description": "Name or title of the performance goal"},
+            {"name": "GoalDescription", "display_name": "Goal Description", "data_type": "VARCHAR", "max_length": 4000, "required": false, "description": "Detailed description of the goal"},
+            {"name": "GoalType", "display_name": "Goal Type", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Goal type: Performance, Development, Career"},
+            {"name": "StartDate", "display_name": "Start Date", "data_type": "DATE", "required": true, "description": "Goal start date"},
+            {"name": "TargetCompletionDate", "display_name": "Target Completion Date", "data_type": "DATE", "required": true, "description": "Target date for goal completion"},
+            {"name": "Priority", "display_name": "Priority", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Goal priority: High, Medium, Low"},
+            {"name": "MeasureName", "display_name": "Measure Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Success measure or KPI name"},
+            {"name": "TargetValue", "display_name": "Target Value", "data_type": "NUMBER", "required": false, "description": "Numeric target value for the measure"},
+            {"name": "WeightPercentage", "display_name": "Weight Percentage", "data_type": "NUMBER", "required": false, "description": "Weight of this goal as percentage of overall evaluation"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "GoalType": "Performance",
+        "Priority": "Medium"
+      }
+    }
+  ]
+}

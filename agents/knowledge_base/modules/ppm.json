@@ -1,0 +1,288 @@
+{
+  "module": "ppm",
+  "display_name": "Project Portfolio Management",
+  "subject_areas": [
+    {
+      "description": "Core project records including project details, status, and organizational assignments",
+      "columns": [
+        {
+          "name": "ProjectId",
+          "display_name": "Project ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the project record",
+          "folder": "Project"
+        },
+        {
+          "name": "ProjectNumber",
+          "display_name": "Project Number",
+          "data_type": "VARCHAR",
+          "description": "User-facing project number used for reference and lookups",
+          "folder": "Project"
+        },
+        {
+          "name": "ProjectName",
+          "display_name": "Project Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name of the project",
+          "folder": "Project"
+        },
+        {
+          "name": "ProjectStatus",
+          "display_name": "Project Status",
+          "data_type": "VARCHAR",
+          "description": "Current lifecycle status of the project (ACTIVE, CLOSED, PENDING_CLOSE, SUBMITTED)",
+          "folder": "Project"
+        },
+        {
+          "name": "ProjectManagerName",
+          "display_name": "Project Manager Name",
+          "data_type": "VARCHAR",
+          "description": "Full name of the assigned project manager",
+          "folder": "Manager"
+        },
+        {
+          "name": "StartDate",
+          "display_name": "Start Date",
+          "data_type": "DATE",
+          "description": "Planned or actual start date of the project",
+          "folder": "Dates"
+        },
+        {
+          "name": "CompletionDate",
+          "display_name": "Completion Date",
+          "data_type": "DATE",
+          "description": "Planned or actual completion date of the project",
+          "folder": "Dates"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the business unit that owns the project",
+          "folder": "Organization"
+        },
+        {
+          "name": "ProjectType",
+          "display_name": "Project Type",
+          "data_type": "VARCHAR",
+          "description": "Classification type of the project",
+          "folder": "Organization"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "ProjectStatus",
+          "operator": "=",
+          "typical_values": [
+            "ACTIVE"
+          ]
+        },
+        {
+          "column": "StartDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        },
+        {
+          "column": "BusinessUnitName",
+          "operator": "=",
+          "typical_values": [
+            "US Operations"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "PjfExpenditureAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjfProjectAM",
+      "display_name": "Projects - Project Details"
+    },
+    {
+      "description": "Expenditure item transactions charged against projects and tasks",
+      "columns": [
+        {
+          "name": "ExpenditureItemId",
+          "display_name": "Expenditure Item ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the expenditure item record",
+          "folder": "Expenditure"
+        },
+        {
+          "name": "ProjectNumber",
+          "display_name": "Project Number",
+          "data_type": "VARCHAR",
+          "description": "Project number the expenditure is charged to",
+          "folder": "Project"
+        },
+        {
+          "name": "ProjectName",
+          "display_name": "Project Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the project the expenditure is charged to",
+          "folder": "Project"
+        },
+        {
+          "name": "TaskNumber",
+          "display_name": "Task Number",
+          "data_type": "VARCHAR",
+          "description": "Task number within the project for the expenditure",
+          "folder": "Task"
+        },
+        {
+          "name": "TaskName",
+          "display_name": "Task Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name of the task within the project",
+          "folder": "Task"
+        },
+        {
+          "name": "ExpenditureType",
+          "display_name": "Expenditure Type",
+          "data_type": "VARCHAR",
+          "description": "Classification of the expenditure (e.g., Labor, Materials, Travel)",
+          "folder": "Expenditure"
+        },
+        {
+          "name": "ExpenditureDate",
+          "display_name": "Expenditure Date",
+          "data_type": "DATE",
+          "description": "Date the expenditure was incurred",
+          "folder": "Expenditure"
+        },
+        {
+          "name": "Amount",
+          "display_name": "Amount",
+          "data_type": "NUMBER",
+          "description": "Monetary amount of the expenditure item",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "ISO currency code for the expenditure amount",
+          "folder": "Amounts"
+        },
+        {
+          "name": "PersonName",
+          "display_name": "Person Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the person who incurred the expenditure",
+          "folder": "Expenditure"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "ExpenditureDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        },
+        {
+          "column": "ProjectNumber",
+          "operator": "=",
+          "typical_values": [
+            "PRJ-001234"
+          ]
+        },
+        {
+          "column": "ExpenditureType",
+          "operator": "=",
+          "typical_values": [
+            "Labor"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "PjfProjectAM",
+        "GmsAwardAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjfExpenditureAM",
+      "display_name": "Projects - Expenditure Items"
+    },
+    {
+      "description": "Grant award records including funding sources, budgets, and actuals",
+      "columns": [
+        {
+          "name": "AwardId",
+          "display_name": "Award ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the grant award record",
+          "folder": "Award"
+        },
+        {
+          "name": "AwardNumber",
+          "display_name": "Award Number",
+          "data_type": "VARCHAR",
+          "description": "User-facing award number used for reference and lookups",
+          "folder": "Award"
+        },
+        {
+          "name": "AwardName",
+          "display_name": "Award Name",
+          "data_type": "VARCHAR",
+          "description": "Descriptive name of the grant award",
+          "folder": "Award"
+        },
+        {
+          "name": "FundingSourceName",
+          "display_name": "Funding Source Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the funding source or sponsor for the award",
+          "folder": "Funding"
+        },
+        {
+          "name": "AwardStatus",
+          "display_name": "Award Status",
+          "data_type": "VARCHAR",
+          "description": "Current lifecycle status of the award (ACTIVE, CLOSED, AT_RISK)",
+          "folder": "Award"
+        },
+        {
+          "name": "BudgetAmount",
+          "display_name": "Budget Amount",
+          "data_type": "NUMBER",
+          "description": "Total budgeted amount for the grant award",
+          "folder": "Amounts"
+        },
+        {
+          "name": "ActualAmount",
+          "display_name": "Actual Amount",
+          "data_type": "NUMBER",
+          "description": "Total actual expenditure amount against the grant award",
+          "folder": "Amounts"
+        },
+        {
+          "name": "StartDate",
+          "display_name": "Start Date",
+          "data_type": "DATE",
+          "description": "Start date of the grant award period",
+          "folder": "Award"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "AwardStatus",
+          "operator": "=",
+          "typical_values": [
+            "ACTIVE"
+          ]
+        },
+        {
+          "column": "StartDate",
+          "operator": "BETWEEN",
+          "typical_values": [
+            "2025-01-01 AND 2025-12-31"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "PjfExpenditureAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.GmsAwardAM",
+      "display_name": "Grants - Award Details"
+    }
+  ]
+}

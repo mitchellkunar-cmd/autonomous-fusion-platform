@@ -1,0 +1,356 @@
+{
+  "module": "erp_financials",
+  "display_name": "ERP - Financials",
+  "tasks": [
+    {
+      "task_id": "FIN_LEDGER",
+      "task_name": "Create Ledger",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Ledgers",
+      "description": "Creates a general ledger with chart of accounts, calendar, and currency assignments",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/ledgers",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LedgerName", "type": "string", "description": "Name of the ledger", "max_length": 30},
+        {"name": "ChartOfAccountsName", "type": "string", "description": "Name of the chart of accounts structure", "max_length": 30},
+        {"name": "AccountingCalendarName", "type": "string", "description": "Name of the accounting calendar", "max_length": 15},
+        {"name": "CurrencyCode", "type": "string", "description": "Functional currency for the ledger", "max_length": 15},
+        {"name": "LedgerCategoryCode", "type": "string", "description": "Category: Primary, Secondary, Reporting"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the ledger", "max_length": 240},
+        {"name": "RetainedEarningsAccount", "type": "string", "description": "Account for retained earnings"},
+        {"name": "SuspenseAccountAllowedFlag", "type": "boolean", "description": "Whether suspense posting is allowed", "default": false}
+      ],
+      "valid_values": {
+        "LedgerCategoryCode": ["Primary", "Secondary", "Reporting"]
+      },
+      "dependencies": ["FIN_COA", "FIN_CALENDAR"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "FIN_COA",
+      "task_name": "Define Chart of Accounts Structure",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Chart of Accounts Structures",
+      "description": "Defines the chart of accounts segment structure including segment names, lengths, and value sets",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/chartOfAccountsStructures",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "StructureName", "type": "string", "description": "Name of the COA structure", "max_length": 30},
+        {"name": "StructureCode", "type": "string", "description": "Code for the COA structure", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the structure", "max_length": 240},
+        {"name": "SegmentSeparator", "type": "string", "description": "Character separating segments (typically -)", "max_length": 1, "default": "-"},
+        {"name": "FreezeFlag", "type": "boolean", "description": "Whether the structure is frozen (no changes)", "default": false}
+      ],
+      "valid_values": {
+        "SegmentSeparator": ["-", ".", "/"]
+      },
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "FIN_CALENDAR",
+      "task_name": "Create Accounting Calendar",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Accounting Calendars",
+      "description": "Creates an accounting calendar that defines fiscal periods for journal posting and reporting",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/accountingCalendars",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CalendarName", "type": "string", "description": "Name of the accounting calendar", "max_length": 15},
+        {"name": "PeriodType", "type": "string", "description": "Period type: Month, Quarter, Year, 4-4-5"},
+        {"name": "StartDate", "type": "date", "description": "Calendar start date"},
+        {"name": "NumberOfPeriods", "type": "integer", "description": "Total number of periods to create"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the calendar", "max_length": 240},
+        {"name": "AdjustmentPeriodFlag", "type": "boolean", "description": "Whether adjustment periods are included", "default": true}
+      ],
+      "valid_values": {
+        "PeriodType": ["Month", "Quarter", "Year", "4-4-5", "13 Period"]
+      },
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "FIN_CURRENCY",
+      "task_name": "Configure Currency and Rate Types",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Currencies and Rate Types",
+      "description": "Sets up currency definitions and conversion rate types for multi-currency processing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/currencyRateTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RateTypeName", "type": "string", "description": "Name of the conversion rate type", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rate type", "max_length": 240},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the rate type is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 8
+    },
+    {
+      "task_id": "FIN_SLA",
+      "task_name": "Configure Subledger Accounting Method",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Subledger Accounting Methods",
+      "description": "Defines subledger accounting methods that control how subledger transactions create journal entries",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/subledgerAccountingMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "MethodName", "type": "string", "description": "Name of the SLA method", "max_length": 80},
+        {"name": "LedgerName", "type": "string", "description": "Ledger this method applies to", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the method", "max_length": 240},
+        {"name": "AccountDerivationRuleSet", "type": "string", "description": "Rule set for deriving accounts"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the method is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_LEDGER"],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "FIN_JOURNAL_APPROVAL",
+      "task_name": "Configure Journal Approval Rules",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Journal Approval Rules",
+      "description": "Sets up approval workflows and rules for GL journal entries",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/journalApprovalRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the approval rule", "max_length": 80},
+        {"name": "LedgerName", "type": "string", "description": "Ledger this rule applies to", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "AmountThreshold", "type": "number", "description": "Amount above which approval is required"},
+        {"name": "JournalSourceName", "type": "string", "description": "Apply only to this journal source"},
+        {"name": "AutoApproveFlag", "type": "boolean", "description": "Whether auto-approval is enabled below threshold", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_LEDGER"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "FIN_INTERCOMPANY",
+      "task_name": "Configure Intercompany Setup",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Intercompany Setup",
+      "description": "Sets up intercompany processing rules for transactions between legal entities sharing a ledger",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/intercompanySetup",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "SourceLedgerName", "type": "string", "description": "Source ledger name", "max_length": 30},
+        {"name": "TargetLedgerName", "type": "string", "description": "Target ledger name", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "IntercompanyAccount", "type": "string", "description": "Intercompany clearing account segments"},
+        {"name": "AutoGenerateFlag", "type": "boolean", "description": "Whether intercompany entries are auto-generated", "default": true},
+        {"name": "ApprovalRequiredFlag", "type": "boolean", "description": "Whether intercompany entries need approval", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_LEDGER"],
+      "sequence_order": 45
+    },
+    {
+      "task_id": "FIN_AP_TERMS",
+      "task_name": "Create AP Payment Terms",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Payment Terms",
+      "description": "Creates payment terms used for AP invoices including due dates, discounts, and installments",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/paymentTerms",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TermsName", "type": "string", "description": "Name of the payment terms (e.g., Net 30, 2/10 Net 30)", "max_length": 50},
+        {"name": "DueDays", "type": "integer", "description": "Number of days until payment is due"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the payment terms", "max_length": 240},
+        {"name": "DiscountPercent", "type": "number", "description": "Early payment discount percentage"},
+        {"name": "DiscountDays", "type": "integer", "description": "Days within which discount applies"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the terms are active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 50
+    },
+    {
+      "task_id": "FIN_AP_PAY_METHOD",
+      "task_name": "Configure AP Payment Methods",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Payment Methods",
+      "description": "Sets up payment methods for AP disbursements including check, EFT, wire, and credit card",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/paymentMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PaymentMethodCode", "type": "string", "description": "Code for the payment method", "max_length": 30},
+        {"name": "PaymentMethodName", "type": "string", "description": "Name of the payment method", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the method", "max_length": 240},
+        {"name": "PaymentFormatCode", "type": "string", "description": "Format: Check, EFT, Wire, Credit Card"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the method is active", "default": true}
+      ],
+      "valid_values": {
+        "PaymentFormatCode": ["Check", "EFT", "Wire", "Credit Card"]
+      },
+      "dependencies": [],
+      "sequence_order": 55
+    },
+    {
+      "task_id": "FIN_AR_TXN_TYPE",
+      "task_name": "Create AR Transaction Type",
+      "fsm_path": "Setup and Maintenance > Financials > Manage AR Transaction Types",
+      "description": "Creates transaction types for AR including invoices, credit memos, debit memos, and chargebacks",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/arTransactionTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TransactionTypeName", "type": "string", "description": "Name of the transaction type", "max_length": 20},
+        {"name": "TransactionTypeClass", "type": "string", "description": "Class: Invoice, Credit Memo, Debit Memo, Chargeback"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the type", "max_length": 240},
+        {"name": "AccountingAffectFlag", "type": "boolean", "description": "Whether this type creates GL entries", "default": true},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the type is active", "default": true}
+      ],
+      "valid_values": {
+        "TransactionTypeClass": ["Invoice", "Credit Memo", "Debit Memo", "Chargeback"]
+      },
+      "dependencies": [],
+      "sequence_order": 60
+    },
+    {
+      "task_id": "FIN_AR_RECEIPT",
+      "task_name": "Configure AR Receipt Methods",
+      "fsm_path": "Setup and Maintenance > Financials > Manage AR Receipt Methods",
+      "description": "Sets up receipt methods for AR cash application including manual, automatic, and lockbox receipts",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/arReceiptMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ReceiptMethodName", "type": "string", "description": "Name of the receipt method", "max_length": 30},
+        {"name": "ReceiptType", "type": "string", "description": "Type: Manual, Automatic, Lockbox"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the method", "max_length": 240},
+        {"name": "BankAccountName", "type": "string", "description": "Bank account for deposits"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the method is active", "default": true}
+      ],
+      "valid_values": {
+        "ReceiptType": ["Manual", "Automatic", "Lockbox"]
+      },
+      "dependencies": [],
+      "sequence_order": 65
+    },
+    {
+      "task_id": "FIN_AR_AGING",
+      "task_name": "Create AR Aging Bucket",
+      "fsm_path": "Setup and Maintenance > Financials > Manage AR Aging Buckets",
+      "description": "Defines aging buckets for AR aging reports to categorize outstanding receivables by age",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/arAgingBuckets",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AgingBucketName", "type": "string", "description": "Name of the aging bucket definition", "max_length": 20}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the aging bucket", "max_length": 240},
+        {"name": "Bucket1Days", "type": "integer", "description": "Upper boundary for first bucket (e.g., 30)", "default": 30},
+        {"name": "Bucket2Days", "type": "integer", "description": "Upper boundary for second bucket (e.g., 60)", "default": 60},
+        {"name": "Bucket3Days", "type": "integer", "description": "Upper boundary for third bucket (e.g., 90)", "default": 90},
+        {"name": "Bucket4Days", "type": "integer", "description": "Upper boundary for fourth bucket (e.g., 120)", "default": 120}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 70
+    },
+    {
+      "task_id": "FIN_FA_DEPR",
+      "task_name": "Configure FA Depreciation Methods",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Fixed Asset Depreciation Methods",
+      "description": "Sets up depreciation methods used for calculating asset depreciation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/depreciationMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "MethodName", "type": "string", "description": "Name of the depreciation method", "max_length": 12},
+        {"name": "MethodType", "type": "string", "description": "Type: Straight Line, Declining Balance, Units of Production, Sum of Years Digits"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the method", "max_length": 240},
+        {"name": "LifeInMonths", "type": "integer", "description": "Default useful life in months"},
+        {"name": "DecliningBalanceRate", "type": "number", "description": "Rate for declining balance method"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the method is active", "default": true}
+      ],
+      "valid_values": {
+        "MethodType": ["Straight Line", "Declining Balance", "Units of Production", "Sum of Years Digits"]
+      },
+      "dependencies": [],
+      "sequence_order": 75
+    },
+    {
+      "task_id": "FIN_FA_CATEGORY",
+      "task_name": "Create FA Asset Category",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Fixed Asset Categories",
+      "description": "Creates asset categories that group assets for depreciation, reporting, and tax purposes",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/assetCategories",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CategoryName", "type": "string", "description": "Name of the asset category", "max_length": 210},
+        {"name": "DepreciationMethodName", "type": "string", "description": "Default depreciation method", "max_length": 12}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the category", "max_length": 240},
+        {"name": "UsefulLifeMonths", "type": "integer", "description": "Default useful life in months"},
+        {"name": "AssetCostAccount", "type": "string", "description": "Default asset cost account segments"},
+        {"name": "DepreciationExpenseAccount", "type": "string", "description": "Default depreciation expense account"},
+        {"name": "AccumulatedDepreciationAccount", "type": "string", "description": "Default accumulated depreciation account"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the category is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_FA_DEPR"],
+      "sequence_order": 80
+    },
+    {
+      "task_id": "FIN_TAX_CONFIG",
+      "task_name": "Configure Tax",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Configuration",
+      "description": "Sets up tax regimes, taxes, and tax rules for automatic tax calculation on transactions",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxConfigurations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TaxRegimeName", "type": "string", "description": "Name of the tax regime", "max_length": 80},
+        {"name": "TaxName", "type": "string", "description": "Name of the tax", "max_length": 30},
+        {"name": "TaxRate", "type": "number", "description": "Tax rate percentage"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the tax", "max_length": 240},
+        {"name": "TaxType", "type": "string", "description": "Type: Sales, Use, VAT, Withholding"},
+        {"name": "TaxJurisdiction", "type": "string", "description": "Tax jurisdiction name"},
+        {"name": "SelfAssessFlag", "type": "boolean", "description": "Whether tax is self-assessed", "default": false},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the tax is active", "default": true}
+      ],
+      "valid_values": {
+        "TaxType": ["Sales", "Use", "VAT", "Withholding"]
+      },
+      "dependencies": [],
+      "sequence_order": 85
+    },
+    {
+      "task_id": "FIN_WHT",
+      "task_name": "Configure Withholding Tax",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Withholding Tax Setup",
+      "description": "Sets up withholding tax codes, rates, and rules for AP invoice processing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/withholdingTaxSetup",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "WithholdingTaxName", "type": "string", "description": "Name of the withholding tax", "max_length": 30},
+        {"name": "WithholdingRate", "type": "number", "description": "Withholding tax rate percentage"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the withholding tax", "max_length": 240},
+        {"name": "TaxRegimeName", "type": "string", "description": "Tax regime this withholding belongs to"},
+        {"name": "ThresholdAmount", "type": "number", "description": "Minimum amount before withholding applies"},
+        {"name": "WithholdingAccount", "type": "string", "description": "GL account for withholding liability"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the withholding tax is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_TAX_CONFIG"],
+      "sequence_order": 90
+    }
+  ]
+}

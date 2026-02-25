@@ -1,0 +1,371 @@
+{
+  "module": "scm",
+  "display_name": "Supply Chain Management",
+  "subject_areas": [
+    {
+      "description": "Inventory - On-hand Quantities",
+      "columns": [
+        {
+          "name": "InventoryItemId",
+          "display_name": "Inventory Item ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the inventory item",
+          "folder": "Item"
+        },
+        {
+          "name": "ItemNumber",
+          "display_name": "Item Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable item number",
+          "folder": "Item"
+        },
+        {
+          "name": "ItemDescription",
+          "display_name": "Item Description",
+          "data_type": "VARCHAR",
+          "description": "Descriptive text for the inventory item",
+          "folder": "Item"
+        },
+        {
+          "name": "OrganizationName",
+          "display_name": "Organization Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the inventory organization",
+          "folder": "Organization"
+        },
+        {
+          "name": "SubinventoryCode",
+          "display_name": "Subinventory Code",
+          "data_type": "VARCHAR",
+          "description": "Code identifying the subinventory within the organization",
+          "folder": "Organization"
+        },
+        {
+          "name": "LocatorName",
+          "display_name": "Locator Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the stock locator within the subinventory",
+          "folder": "Organization"
+        },
+        {
+          "name": "OnhandQuantity",
+          "display_name": "On-hand Quantity",
+          "data_type": "NUMBER",
+          "description": "Total on-hand quantity of the item in the location",
+          "folder": "Quantities"
+        },
+        {
+          "name": "UnitOfMeasure",
+          "display_name": "Unit of Measure",
+          "data_type": "VARCHAR",
+          "description": "Primary unit of measure for the item quantity",
+          "folder": "Quantities"
+        },
+        {
+          "name": "ReservedQuantity",
+          "display_name": "Reserved Quantity",
+          "data_type": "NUMBER",
+          "description": "Quantity reserved against orders or other demand",
+          "folder": "Quantities"
+        },
+        {
+          "name": "AvailableQuantity",
+          "display_name": "Available Quantity",
+          "data_type": "NUMBER",
+          "description": "Quantity available for use (on-hand minus reserved)",
+          "folder": "Quantities"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "OrganizationName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "OnhandQuantity",
+          "operator": ">",
+          "typical_values": [
+            "0"
+          ]
+        },
+        {
+          "column": "ItemNumber",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.CstItemCostAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM",
+      "display_name": "Inventory On-hand"
+    },
+    {
+      "description": "Order Management - Sales Orders",
+      "columns": [
+        {
+          "name": "OrderHeaderId",
+          "display_name": "Order Header ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the sales order header",
+          "folder": "Order"
+        },
+        {
+          "name": "OrderNumber",
+          "display_name": "Order Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable sales order number",
+          "folder": "Order"
+        },
+        {
+          "name": "CustomerName",
+          "display_name": "Customer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the customer who placed the order",
+          "folder": "Customer"
+        },
+        {
+          "name": "OrderedDate",
+          "display_name": "Ordered Date",
+          "data_type": "DATE",
+          "description": "Date the sales order was placed",
+          "folder": "Dates"
+        },
+        {
+          "name": "RequestedShipDate",
+          "display_name": "Requested Ship Date",
+          "data_type": "DATE",
+          "description": "Customer-requested shipping date",
+          "folder": "Dates"
+        },
+        {
+          "name": "TotalOrderAmount",
+          "display_name": "Total Order Amount",
+          "data_type": "NUMBER",
+          "description": "Total monetary amount of the sales order",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "ISO currency code for the order amount (e.g. USD, EUR)",
+          "folder": "Amounts"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the sales order (OPEN, BOOKED, CLOSED, CANCELLED)",
+          "folder": "Order"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the business unit that owns the order",
+          "folder": "Order"
+        },
+        {
+          "name": "SalespersonName",
+          "display_name": "Salesperson Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the salesperson assigned to the order",
+          "folder": "Customer"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "=",
+          "typical_values": [
+            "OPEN"
+          ]
+        },
+        {
+          "column": "OrderedDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        },
+        {
+          "column": "CustomerName",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.DooOrderHeaderAM",
+      "display_name": "Sales Orders"
+    },
+    {
+      "description": "Manufacturing - Work Orders",
+      "columns": [
+        {
+          "name": "WorkOrderId",
+          "display_name": "Work Order ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the work order",
+          "folder": "Work Order"
+        },
+        {
+          "name": "WorkOrderNumber",
+          "display_name": "Work Order Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable work order number",
+          "folder": "Work Order"
+        },
+        {
+          "name": "ItemNumber",
+          "display_name": "Item Number",
+          "data_type": "VARCHAR",
+          "description": "Item number of the product being manufactured",
+          "folder": "Item"
+        },
+        {
+          "name": "ItemDescription",
+          "display_name": "Item Description",
+          "data_type": "VARCHAR",
+          "description": "Descriptive text for the manufactured item",
+          "folder": "Item"
+        },
+        {
+          "name": "PlannedQuantity",
+          "display_name": "Planned Quantity",
+          "data_type": "NUMBER",
+          "description": "Planned production quantity for the work order",
+          "folder": "Quantities"
+        },
+        {
+          "name": "CompletedQuantity",
+          "display_name": "Completed Quantity",
+          "data_type": "NUMBER",
+          "description": "Quantity that has been completed so far",
+          "folder": "Quantities"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the work order (RELEASED, UNRELEASED, CLOSED, COMPLETED, CANCELLED)",
+          "folder": "Work Order"
+        },
+        {
+          "name": "PlannedStartDate",
+          "display_name": "Planned Start Date",
+          "data_type": "DATE",
+          "description": "Planned start date for the manufacturing work order",
+          "folder": "Dates"
+        },
+        {
+          "name": "OrganizationName",
+          "display_name": "Organization Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the manufacturing organization",
+          "folder": "Work Order"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "=",
+          "typical_values": [
+            "RELEASED"
+          ]
+        },
+        {
+          "column": "PlannedStartDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.WieWorkOrderAM",
+      "display_name": "Work Orders"
+    },
+    {
+      "description": "Costing - Item Costs",
+      "columns": [
+        {
+          "name": "InventoryItemId",
+          "display_name": "Inventory Item ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the inventory item",
+          "folder": "Item"
+        },
+        {
+          "name": "ItemNumber",
+          "display_name": "Item Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable item number",
+          "folder": "Item"
+        },
+        {
+          "name": "OrganizationName",
+          "display_name": "Organization Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the cost organization",
+          "folder": "Organization"
+        },
+        {
+          "name": "CostElement",
+          "display_name": "Cost Element",
+          "data_type": "VARCHAR",
+          "description": "Cost element category (MATERIAL, OVERHEAD, RESOURCE, OUTSIDE_PROCESSING)",
+          "folder": "Cost"
+        },
+        {
+          "name": "UnitCost",
+          "display_name": "Unit Cost",
+          "data_type": "NUMBER",
+          "description": "Cost per unit for the item and cost element",
+          "folder": "Cost"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "ISO currency code for the cost amount (e.g. USD, EUR)",
+          "folder": "Cost"
+        },
+        {
+          "name": "CostType",
+          "display_name": "Cost Type",
+          "data_type": "VARCHAR",
+          "description": "Type of costing method used (STANDARD, ACTUAL)",
+          "folder": "Cost"
+        },
+        {
+          "name": "EffectiveDate",
+          "display_name": "Effective Date",
+          "data_type": "DATE",
+          "description": "Date from which the item cost is effective",
+          "folder": "Cost"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "CostType",
+          "operator": "=",
+          "typical_values": [
+            "STANDARD"
+          ]
+        },
+        {
+          "column": "OrganizationName",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.CstItemCostAM",
+      "display_name": "Item Costing"
+    }
+  ]
+}

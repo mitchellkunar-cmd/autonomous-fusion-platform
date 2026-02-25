@@ -6,8 +6,9 @@ import Sidebar from "@/components/Sidebar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Fusion Gateway Admin",
-  description: "Admin dashboard for the Autonomous Fusion Platform AI Gateway",
+  title: "Autonomous Fusion Platform",
+  description:
+    "AI-powered Oracle Fusion Cloud development, testing, and operations",
 };
 
 export default function RootLayout({
@@ -17,10 +18,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.className} bg-gray-50 text-gray-900`}>
+      <body className={`${inter.className} bg-gray-950 text-gray-100`}>
         <div className="flex h-screen overflow-hidden">
           <Sidebar />
-          <main className="flex-1 overflow-y-auto p-8">{children}</main>
+          <main className="flex-1 overflow-y-auto bg-gray-950 p-8">
+            {children}
+          </main>
         </div>
       </body>
     </html>

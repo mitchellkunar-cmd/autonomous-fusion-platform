@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "modules": {
+    "scm_inventory": {
+      "file": "scm_inventory.json",
+      "display_name": "SCM - Inventory Management",
+      "keywords": ["inventory", "organization", "subinventory", "locator", "item class", "item template", "UOM", "unit of measure", "cycle count", "ABC classification", "min-max", "material status", "lot", "serial", "receiving", "interorg", "transfer"]
+    },
+    "scm_order_management": {
+      "file": "scm_order_management.json",
+      "display_name": "SCM - Order Management",
+      "keywords": ["order type", "line type", "hold", "pricing", "charge", "fulfillment", "orchestration", "DOO", "shipping", "pick release", "order promising"]
+    },
+    "scm_purchasing": {
+      "file": "scm_purchasing.json",
+      "display_name": "SCM - Purchasing",
+      "keywords": ["procurement", "purchase order", "PO", "document type", "approval", "receiving tolerance", "matching", "sourcing", "blanket", "supplier", "procurement agent"]
+    },
+    "scm_manufacturing": {
+      "file": "scm_manufacturing.json",
+      "display_name": "SCM - Manufacturing",
+      "keywords": ["plant", "work definition", "resource", "department", "operation", "overhead", "production line", "auto-completion", "manufacturing"]
+    },
+    "scm_costing": {
+      "file": "scm_costing.json",
+      "display_name": "SCM - Costing",
+      "keywords": ["cost organization", "cost book", "cost profile", "cost element", "valuation", "overhead rate", "receipt accounting", "cost allocation"]
+    },
+    "scm_planning": {
+      "file": "scm_planning.json",
+      "display_name": "SCM - Planning",
+      "keywords": ["planning", "demand", "supply", "planning cycle", "exception", "lead time", "safety stock", "forecast"]
+    },
+    "erp_financials": {
+      "file": "erp_financials.json",
+      "display_name": "ERP - Financials",
+      "keywords": ["ledger", "chart of accounts", "calendar", "currency", "rate", "subledger", "journal", "intercompany", "AP", "AR", "payment", "receipt", "aging", "fixed asset", "depreciation", "tax", "withholding"]
+    }
+  }
+}

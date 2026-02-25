@@ -1,0 +1,474 @@
+{
+  "module": "financials",
+  "display_name": "Financials",
+  "subject_areas": [
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM",
+      "description": "Accounts Payable invoice transactions including header-level details, amounts, approval status, and payment status.",
+      "columns": [
+        {
+          "name": "InvoiceId",
+          "display_name": "Invoice ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the AP invoice.",
+          "folder": "Invoices"
+        },
+        {
+          "name": "InvoiceNumber",
+          "display_name": "Invoice Number",
+          "data_type": "VARCHAR",
+          "description": "Supplier-assigned invoice number.",
+          "folder": "Invoices"
+        },
+        {
+          "name": "InvoiceAmount",
+          "display_name": "Invoice Amount",
+          "data_type": "NUMBER",
+          "description": "Total amount of the invoice in the invoice currency.",
+          "folder": "Invoices"
+        },
+        {
+          "name": "InvoiceCurrencyCode",
+          "display_name": "Invoice Currency Code",
+          "data_type": "VARCHAR",
+          "description": "Currency code of the invoice (e.g., USD, EUR, GBP).",
+          "folder": "Invoices"
+        },
+        {
+          "name": "InvoiceDate",
+          "display_name": "Invoice Date",
+          "data_type": "DATE",
+          "description": "Date of the invoice as provided by the supplier.",
+          "folder": "Invoices"
+        },
+        {
+          "name": "InvoiceTypeLookupCode",
+          "display_name": "Invoice Type",
+          "data_type": "VARCHAR",
+          "description": "Type of invoice (e.g., STANDARD, CREDIT, DEBIT, PREPAYMENT, MIXED).",
+          "folder": "Invoices"
+        },
+        {
+          "name": "ApprovalStatusLookupCode",
+          "display_name": "Approval Status",
+          "data_type": "VARCHAR",
+          "description": "Current approval status of the invoice (e.g., APPROVED, NEEDS REAPPROVAL, NEVER APPROVED, WFAPPROVED).",
+          "folder": "Invoices"
+        },
+        {
+          "name": "VendorName",
+          "display_name": "Vendor Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the supplier associated with the invoice.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "VendorSiteCode",
+          "display_name": "Vendor Site Code",
+          "data_type": "VARCHAR",
+          "description": "Supplier site code identifying the remit-to location.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "PaymentStatusFlag",
+          "display_name": "Payment Status Flag",
+          "data_type": "VARCHAR",
+          "description": "Payment status indicator: Y (fully paid), N (not paid), P (partially paid).",
+          "folder": "Payment"
+        },
+        {
+          "name": "AmountPaid",
+          "display_name": "Amount Paid",
+          "data_type": "NUMBER",
+          "description": "Total amount paid against this invoice.",
+          "folder": "Payment"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Business unit that owns the invoice.",
+          "folder": "Organization"
+        },
+        {
+          "name": "LegalEntityName",
+          "display_name": "Legal Entity Name",
+          "data_type": "VARCHAR",
+          "description": "Legal entity associated with the invoice.",
+          "folder": "Organization"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time the invoice record was created in the system.",
+          "folder": "Audit"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "PaymentStatusFlag",
+          "operator": "IN",
+          "typical_values": [
+            "N",
+            "P"
+          ]
+        },
+        {
+          "column": "InvoiceAmount",
+          "operator": ">",
+          "typical_values": [
+            "0"
+          ]
+        },
+        {
+          "column": "InvoiceDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        },
+        {
+          "column": "BusinessUnitName",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApPaymentAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.FinGlBalanceAM"
+      ],
+      "display_name": "AP Invoices - Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinApPaymentAM",
+      "description": "Accounts Payable payment transactions including payment method, status, and bank account information.",
+      "columns": [
+        {
+          "name": "PaymentId",
+          "display_name": "Payment ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the AP payment.",
+          "folder": "Payment"
+        },
+        {
+          "name": "PaymentNumber",
+          "display_name": "Payment Number",
+          "data_type": "NUMBER",
+          "description": "System-generated payment number.",
+          "folder": "Payment"
+        },
+        {
+          "name": "PaymentAmount",
+          "display_name": "Payment Amount",
+          "data_type": "NUMBER",
+          "description": "Total amount of the payment.",
+          "folder": "Payment"
+        },
+        {
+          "name": "PaymentDate",
+          "display_name": "Payment Date",
+          "data_type": "DATE",
+          "description": "Date the payment was issued.",
+          "folder": "Payment"
+        },
+        {
+          "name": "PaymentMethodCode",
+          "display_name": "Payment Method Code",
+          "data_type": "VARCHAR",
+          "description": "Method of payment: CHECK, EFT, WIRE, or MANUAL.",
+          "folder": "Payment"
+        },
+        {
+          "name": "PaymentStatusLookupCode",
+          "display_name": "Payment Status",
+          "data_type": "VARCHAR",
+          "description": "Current status of the payment: NEGOTIABLE, VOIDED, CLEARED, or RECONCILED.",
+          "folder": "Payment"
+        },
+        {
+          "name": "VendorName",
+          "display_name": "Vendor Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the supplier receiving the payment.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "CheckNumber",
+          "display_name": "Check Number",
+          "data_type": "VARCHAR",
+          "description": "Check number associated with the payment, if applicable.",
+          "folder": "Payment"
+        },
+        {
+          "name": "BankAccountName",
+          "display_name": "Bank Account Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the internal bank account used for the payment.",
+          "folder": "Payment"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "PaymentDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        },
+        {
+          "column": "PaymentStatusLookupCode",
+          "operator": "=",
+          "typical_values": [
+            "NEGOTIABLE"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM"
+      ],
+      "display_name": "AP Payments - Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinArTransactionAM",
+      "description": "Accounts Receivable transactions including invoices, debit memos, credit memos, and outstanding balances.",
+      "columns": [
+        {
+          "name": "TransactionNumber",
+          "display_name": "Transaction Number",
+          "data_type": "VARCHAR",
+          "description": "Unique transaction number assigned to the AR transaction.",
+          "folder": "Transactions"
+        },
+        {
+          "name": "TransactionDate",
+          "display_name": "Transaction Date",
+          "data_type": "DATE",
+          "description": "Date of the AR transaction.",
+          "folder": "Transactions"
+        },
+        {
+          "name": "TransactionAmount",
+          "display_name": "Transaction Amount",
+          "data_type": "NUMBER",
+          "description": "Original amount of the transaction.",
+          "folder": "Transactions"
+        },
+        {
+          "name": "BalanceDue",
+          "display_name": "Balance Due",
+          "data_type": "NUMBER",
+          "description": "Remaining balance due on the transaction.",
+          "folder": "Transactions"
+        },
+        {
+          "name": "TransactionTypeName",
+          "display_name": "Transaction Type Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the transaction type (e.g., Invoice, Credit Memo, Debit Memo).",
+          "folder": "Transactions"
+        },
+        {
+          "name": "CustomerName",
+          "display_name": "Customer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the customer associated with the transaction.",
+          "folder": "Customer"
+        },
+        {
+          "name": "CustomerAccountNumber",
+          "display_name": "Customer Account Number",
+          "data_type": "VARCHAR",
+          "description": "Account number of the customer.",
+          "folder": "Customer"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Business unit that owns the AR transaction.",
+          "folder": "Organization"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "BalanceDue",
+          "operator": ">",
+          "typical_values": [
+            "0"
+          ]
+        },
+        {
+          "column": "TransactionDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinArReceiptAM"
+      ],
+      "display_name": "AR Transactions - Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinGlBalanceAM",
+      "description": "General Ledger account balances by period, ledger, and accounting segment combination.",
+      "columns": [
+        {
+          "name": "LedgerName",
+          "display_name": "Ledger Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the GL ledger.",
+          "folder": "Ledger"
+        },
+        {
+          "name": "PeriodName",
+          "display_name": "Period Name",
+          "data_type": "VARCHAR",
+          "description": "Accounting period name (e.g., JAN-24, FEB-24).",
+          "folder": "Period"
+        },
+        {
+          "name": "PeriodYear",
+          "display_name": "Period Year",
+          "data_type": "NUMBER",
+          "description": "Fiscal year of the accounting period.",
+          "folder": "Period"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "Currency code of the balance (e.g., USD, EUR).",
+          "folder": "Ledger"
+        },
+        {
+          "name": "Segment1",
+          "display_name": "Company Segment",
+          "data_type": "VARCHAR",
+          "description": "Company segment of the accounting flexfield.",
+          "folder": "Account"
+        },
+        {
+          "name": "Segment2",
+          "display_name": "Department Segment",
+          "data_type": "VARCHAR",
+          "description": "Department segment of the accounting flexfield.",
+          "folder": "Account"
+        },
+        {
+          "name": "Segment3",
+          "display_name": "Account Segment",
+          "data_type": "VARCHAR",
+          "description": "Natural account segment of the accounting flexfield.",
+          "folder": "Account"
+        },
+        {
+          "name": "Segment4",
+          "display_name": "Sub-Account Segment",
+          "data_type": "VARCHAR",
+          "description": "Sub-account segment of the accounting flexfield.",
+          "folder": "Account"
+        },
+        {
+          "name": "BeginningBalance",
+          "display_name": "Beginning Balance",
+          "data_type": "NUMBER",
+          "description": "Account balance at the beginning of the period.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "PeriodNetDr",
+          "display_name": "Period Net Debit",
+          "data_type": "NUMBER",
+          "description": "Net debit amount posted during the period.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "PeriodNetCr",
+          "display_name": "Period Net Credit",
+          "data_type": "NUMBER",
+          "description": "Net credit amount posted during the period.",
+          "folder": "Amounts"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "LedgerName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "PeriodName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "CurrencyCode",
+          "operator": "=",
+          "typical_values": [
+            "USD"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinGlJournalAM"
+      ],
+      "display_name": "GL Balances - Balances"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinFaAdditionsAM",
+      "description": "Fixed Assets additions including asset details, categories, book assignments, and capitalization costs.",
+      "columns": [
+        {
+          "name": "AssetNumber",
+          "display_name": "Asset Number",
+          "data_type": "VARCHAR",
+          "description": "Unique identifier number assigned to the asset.",
+          "folder": "Assets"
+        },
+        {
+          "name": "AssetDescription",
+          "display_name": "Asset Description",
+          "data_type": "VARCHAR",
+          "description": "Description of the fixed asset.",
+          "folder": "Assets"
+        },
+        {
+          "name": "AssetCategorySegment",
+          "display_name": "Asset Category Segment",
+          "data_type": "VARCHAR",
+          "description": "Category classification segment for the asset.",
+          "folder": "Assets"
+        },
+        {
+          "name": "BookTypeCode",
+          "display_name": "Book Type Code",
+          "data_type": "VARCHAR",
+          "description": "Depreciation book type: CORPORATE or TAX.",
+          "folder": "Assets"
+        },
+        {
+          "name": "Cost",
+          "display_name": "Cost",
+          "data_type": "NUMBER",
+          "description": "Original cost of the asset.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "DatePlacedInService",
+          "display_name": "Date Placed in Service",
+          "data_type": "DATE",
+          "description": "Date the asset was placed into service.",
+          "folder": "Assets"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "BookTypeCode",
+          "operator": "=",
+          "typical_values": [
+            "CORPORATE"
+          ]
+        }
+      ],
+      "related_subject_areas": [],
+      "display_name": "FA Assets - Additions"
+    }
+  ]
+}

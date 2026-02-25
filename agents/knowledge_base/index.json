@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "modules": {
+    "financials": {
+      "file": "modules/financials.json",
+      "display_name": "Financials",
+      "keywords": ["GL", "AP", "AR", "FA", "cash", "journal", "invoice", "payment", "receipt", "asset", "ledger", "bank", "reconciliation", "payable", "receivable", "general ledger"]
+    },
+    "procurement": {
+      "file": "modules/procurement.json",
+      "display_name": "Procurement",
+      "keywords": ["PO", "purchase order", "sourcing", "supplier", "requisition", "negotiation", "contract", "vendor", "bid", "RFQ"]
+    },
+    "hcm": {
+      "file": "modules/hcm.json",
+      "display_name": "Human Capital Management",
+      "keywords": ["HR", "employee", "payroll", "absence", "talent", "recruiting", "learning", "compensation", "workforce", "headcount", "hire", "termination", "worker"]
+    },
+    "scm": {
+      "file": "modules/scm.json",
+      "display_name": "Supply Chain Management",
+      "keywords": ["inventory", "order", "manufacturing", "costing", "shipment", "warehouse", "BOM", "work order", "on-hand", "sales order", "item"]
+    },
+    "ppm": {
+      "file": "modules/ppm.json",
+      "display_name": "Project Portfolio Management",
+      "keywords": ["project", "grant", "task", "expenditure", "budget", "resource", "billing", "cost", "revenue"]
+    },
+    "cx": {
+      "file": "modules/cx.json",
+      "display_name": "Customer Experience",
+      "keywords": ["sales", "opportunity", "lead", "service request", "campaign", "marketing", "account", "contact", "customer", "pipeline"]
+    }
+  }
+}

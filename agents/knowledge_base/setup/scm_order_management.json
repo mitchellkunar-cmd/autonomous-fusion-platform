@@ -1,0 +1,229 @@
+{
+  "module": "scm_order_management",
+  "display_name": "SCM - Order Management",
+  "tasks": [
+    {
+      "task_id": "OM_ORDER_TYPE",
+      "task_name": "Create Order Type",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Order Types",
+      "description": "Defines sales order types that control processing rules, default values, and workflow for orders",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/salesOrderTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrderTypeCode", "type": "string", "description": "Short code for the order type", "max_length": 30},
+        {"name": "OrderTypeName", "type": "string", "description": "Display name of the order type", "max_length": 80},
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit this order type belongs to", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the order type", "max_length": 240},
+        {"name": "DefaultLineTypeName", "type": "string", "description": "Default line type for new lines"},
+        {"name": "FreezePriceFlag", "type": "boolean", "description": "Whether prices are frozen at entry", "default": false},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the order type is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "OM_LINE_TYPE",
+      "task_name": "Create Line Type",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Line Types",
+      "description": "Defines order line types that control fulfillment flow, invoicing, and returns processing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/salesLineTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LineTypeCode", "type": "string", "description": "Short code for the line type", "max_length": 30},
+        {"name": "LineTypeName", "type": "string", "description": "Display name of the line type", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the line type", "max_length": 240},
+        {"name": "FulfillmentType", "type": "string", "description": "Fulfillment type: Ship Only, Bill Only, Ship and Bill, Drop Ship"},
+        {"name": "ReturnableFlag", "type": "boolean", "description": "Whether this line type supports returns", "default": false},
+        {"name": "ShippableFlag", "type": "boolean", "description": "Whether items need shipping", "default": true}
+      ],
+      "valid_values": {
+        "FulfillmentType": ["Ship Only", "Bill Only", "Ship and Bill", "Drop Ship"]
+      },
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "OM_HOLD_DEF",
+      "task_name": "Define Order Hold",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Hold Definitions",
+      "description": "Creates hold definitions that can be applied to orders to block processing at specific stages",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/salesOrderHolds",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "HoldName", "type": "string", "description": "Name of the hold definition", "max_length": 30},
+        {"name": "HoldType", "type": "string", "description": "Type of hold: Credit Check, Fraud Review, Custom"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the hold", "max_length": 240},
+        {"name": "ApplyToHeaderFlag", "type": "boolean", "description": "Whether hold applies at order header level", "default": true},
+        {"name": "ApplyToLineFlag", "type": "boolean", "description": "Whether hold applies at line level", "default": false},
+        {"name": "AutoApplyFlag", "type": "boolean", "description": "Whether hold is automatically applied", "default": false}
+      ],
+      "valid_values": {
+        "HoldType": ["Credit Check", "Fraud Review", "Export Compliance", "Manual"]
+      },
+      "dependencies": [],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "OM_PRICING_STRATEGY",
+      "task_name": "Configure Pricing Strategy",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Pricing Strategies",
+      "description": "Sets up pricing strategies that determine how prices are calculated for orders",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/pricingStrategies",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "StrategyName", "type": "string", "description": "Name of the pricing strategy", "max_length": 120},
+        {"name": "StrategyTypeCode", "type": "string", "description": "Type: Cost Plus, List Price, Segment Based"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the pricing strategy", "max_length": 240},
+        {"name": "CurrencyCode", "type": "string", "description": "Default currency for this strategy", "max_length": 15},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the strategy is active", "default": true}
+      ],
+      "valid_values": {
+        "StrategyTypeCode": ["Cost Plus", "List Price", "Segment Based"]
+      },
+      "dependencies": [],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "OM_PRICING_CHARGE",
+      "task_name": "Define Pricing Charge",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Pricing Charge Definitions",
+      "description": "Defines additional charges that can be applied to orders such as freight, handling, and surcharges",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/pricingChargeDefinitions",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ChargeName", "type": "string", "description": "Name of the charge definition", "max_length": 120},
+        {"name": "ChargeTypeCode", "type": "string", "description": "Charge type: Freight, Handling, Surcharge, Discount"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the charge", "max_length": 240},
+        {"name": "DefaultAmount", "type": "number", "description": "Default charge amount"},
+        {"name": "CalculationMethod", "type": "string", "description": "How the charge is calculated: Fixed, Percent of Line, Per Unit"}
+      ],
+      "valid_values": {
+        "ChargeTypeCode": ["Freight", "Handling", "Surcharge", "Discount"],
+        "CalculationMethod": ["Fixed", "Percent of Line", "Per Unit"]
+      },
+      "dependencies": [],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "OM_FULFILLMENT",
+      "task_name": "Configure Fulfillment Setup",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Fulfillment Configuration",
+      "description": "Configures fulfillment rules including warehouse assignment, split rules, and scheduling",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/fulfillmentConfigurations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ConfigurationName", "type": "string", "description": "Name of the fulfillment configuration", "max_length": 120},
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit for the configuration", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "DefaultWarehouseCode", "type": "string", "description": "Default shipping warehouse"},
+        {"name": "AllowSplitFlag", "type": "boolean", "description": "Whether order line splitting is allowed", "default": true},
+        {"name": "AllowBackorderFlag", "type": "boolean", "description": "Whether backordering is allowed", "default": true},
+        {"name": "AutoScheduleFlag", "type": "boolean", "description": "Whether automatic scheduling is enabled", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["OM_ORDER_TYPE"],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "OM_DOO_PROCESS",
+      "task_name": "Configure DOO Orchestration Process",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Order Orchestration Processes",
+      "description": "Configures distributed order orchestration processes that manage order lifecycle steps",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/orchestrationProcesses",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ProcessName", "type": "string", "description": "Name of the orchestration process", "max_length": 120},
+        {"name": "ProcessTypeCode", "type": "string", "description": "Process type: Standard, Return, Transfer, Internal"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the process", "max_length": 240},
+        {"name": "EnableSchedulingFlag", "type": "boolean", "description": "Whether scheduling step is included", "default": true},
+        {"name": "EnableShippingFlag", "type": "boolean", "description": "Whether shipping step is included", "default": true},
+        {"name": "EnableBillingFlag", "type": "boolean", "description": "Whether billing step is included", "default": true}
+      ],
+      "valid_values": {
+        "ProcessTypeCode": ["Standard", "Return", "Transfer", "Internal"]
+      },
+      "dependencies": [],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "OM_SHIPPING_PARAMS",
+      "task_name": "Configure Shipping Parameters",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Shipping Parameters",
+      "description": "Sets organization-level shipping parameters including pick rules, carrier defaults, and packing options",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/shippingParameters",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationCode", "type": "string", "description": "Inventory organization code for shipping", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "DefaultCarrierName", "type": "string", "description": "Default shipping carrier"},
+        {"name": "DefaultServiceLevel", "type": "string", "description": "Default service level: Ground, Express, Overnight"},
+        {"name": "AutoPackFlag", "type": "boolean", "description": "Whether automatic packing is enabled", "default": false},
+        {"name": "AutoShipConfirmFlag", "type": "boolean", "description": "Whether automatic ship confirmation is enabled", "default": false}
+      ],
+      "valid_values": {
+        "DefaultServiceLevel": ["Ground", "Express", "Overnight", "Economy"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 45
+    },
+    {
+      "task_id": "OM_PICK_RELEASE",
+      "task_name": "Configure Pick Release Rules",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Pick Release Rules",
+      "description": "Defines rules for how inventory is selected and reserved during pick release processing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/pickReleaseRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the pick release rule", "max_length": 80},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization this rule applies to", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "PickMethodCode", "type": "string", "description": "Pick method: FIFO, LIFO, Expiration Date, Manual"},
+        {"name": "IncludeBackordersFlag", "type": "boolean", "description": "Whether to include backordered lines", "default": true},
+        {"name": "AutoAllocateFlag", "type": "boolean", "description": "Whether auto-allocation is enabled", "default": true}
+      ],
+      "valid_values": {
+        "PickMethodCode": ["FIFO", "LIFO", "Expiration Date", "Manual"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 50
+    },
+    {
+      "task_id": "OM_PROMISING",
+      "task_name": "Configure Order Promising Rules",
+      "fsm_path": "Setup and Maintenance > Order Management > Manage Order Promising Rules",
+      "description": "Sets up rules for Available to Promise (ATP) and order scheduling",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/promisingRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the promising rule", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "ATPCalculationMethod", "type": "string", "description": "ATP method: Cumulative ATP, Discrete ATP, None"},
+        {"name": "ConsiderSupplyFlag", "type": "boolean", "description": "Whether to consider planned supply", "default": true},
+        {"name": "LookAheadDays", "type": "integer", "description": "Number of days to look ahead for supply", "default": 90},
+        {"name": "DefaultLeadTimeDays", "type": "integer", "description": "Default lead time in days", "default": 5}
+      ],
+      "valid_values": {
+        "ATPCalculationMethod": ["Cumulative ATP", "Discrete ATP", "None"]
+      },
+      "dependencies": [],
+      "sequence_order": 55
+    }
+  ]
+}

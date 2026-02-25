@@ -1,0 +1,204 @@
+{
+  "module": "scm_purchasing",
+  "display_name": "SCM - Purchasing",
+  "tasks": [
+    {
+      "task_id": "PRC_BIZ_FUNC",
+      "task_name": "Configure Procurement Business Function",
+      "fsm_path": "Setup and Maintenance > Procurement > Configure Procurement Business Function",
+      "description": "Enables procurement business function for a business unit and sets default processing options",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/procurementBusinessFunctions",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit to enable procurement for", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "DefaultBuyerName", "type": "string", "description": "Default buyer for the business unit"},
+        {"name": "DefaultShipToOrganizationCode", "type": "string", "description": "Default receiving organization"},
+        {"name": "ApprovalGroupCode", "type": "string", "description": "Default approval group for PO approvals"},
+        {"name": "EnableRequisitionsFlag", "type": "boolean", "description": "Whether purchase requisitions are enabled", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "PRC_DOC_TYPE",
+      "task_name": "Create PO Document Type",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Purchase Order Document Types",
+      "description": "Creates purchase order document types that control PO processing, approval, and communication rules",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/purchaseOrderDocumentTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "DocumentTypeCode", "type": "string", "description": "Short code for the document type", "max_length": 25},
+        {"name": "DocumentTypeName", "type": "string", "description": "Display name of the document type", "max_length": 80},
+        {"name": "DocumentSubtype", "type": "string", "description": "Subtype: Standard, Blanket, Contract, Planned"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the document type", "max_length": 240},
+        {"name": "ApprovalRequiredFlag", "type": "boolean", "description": "Whether approval workflow is required", "default": true},
+        {"name": "AutoNumberingFlag", "type": "boolean", "description": "Whether PO numbers are auto-generated", "default": true},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the document type is active", "default": true}
+      ],
+      "valid_values": {
+        "DocumentSubtype": ["Standard", "Blanket", "Contract", "Planned"]
+      },
+      "dependencies": ["PRC_BIZ_FUNC"],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "PRC_APPROVAL",
+      "task_name": "Configure PO Approval Rules",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Purchase Order Approval Rules",
+      "description": "Sets up approval hierarchies, amount limits, and routing rules for purchase order approval workflows",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/purchaseOrderApprovalRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the approval rule", "max_length": 80},
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit this rule applies to", "max_length": 240},
+        {"name": "ApprovalAmountLimit", "type": "number", "description": "Amount limit requiring approval"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the approval rule", "max_length": 240},
+        {"name": "CurrencyCode", "type": "string", "description": "Currency for the amount limit", "max_length": 15, "default": "USD"},
+        {"name": "ApproverRoleName", "type": "string", "description": "Role that can approve at this level"},
+        {"name": "AutoApproveFlag", "type": "boolean", "description": "Whether auto-approval is enabled below the limit", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["PRC_BIZ_FUNC"],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "PRC_RECV_TOLERANCE",
+      "task_name": "Configure Receiving Tolerances",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Receiving Tolerances",
+      "description": "Sets tolerances for over-receipt, early/late receipt, and quantity matching during receiving",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/receivingTolerances",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ToleranceName", "type": "string", "description": "Name of the tolerance definition", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "OverReceiptTolerance", "type": "number", "description": "Over-receipt tolerance percentage", "default": 0},
+        {"name": "UnderReceiptTolerance", "type": "number", "description": "Under-receipt tolerance percentage", "default": 0},
+        {"name": "EarlyReceiptDays", "type": "integer", "description": "Days allowed before promise date", "default": 5},
+        {"name": "LateReceiptDays", "type": "integer", "description": "Days allowed after promise date", "default": 5},
+        {"name": "ActionOnExceedance", "type": "string", "description": "Action when tolerance exceeded: Warning, Reject"}
+      ],
+      "valid_values": {
+        "ActionOnExceedance": ["Warning", "Reject"]
+      },
+      "dependencies": [],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "PRC_MATCH_TOLERANCE",
+      "task_name": "Configure Matching Tolerances",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Invoice Matching Tolerances",
+      "description": "Sets tolerances for matching invoices to POs and receipts including price, quantity, and amount variances",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/matchingTolerances",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ToleranceName", "type": "string", "description": "Name of the matching tolerance", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "PriceTolerancePercent", "type": "number", "description": "Price tolerance percentage", "default": 0},
+        {"name": "QuantityTolerancePercent", "type": "number", "description": "Quantity tolerance percentage", "default": 0},
+        {"name": "AmountTolerancePercent", "type": "number", "description": "Amount tolerance percentage", "default": 0},
+        {"name": "MatchingType", "type": "string", "description": "Matching type: Two-Way, Three-Way, Four-Way"}
+      ],
+      "valid_values": {
+        "MatchingType": ["Two-Way", "Three-Way", "Four-Way"]
+      },
+      "dependencies": [],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "PRC_SOURCING",
+      "task_name": "Configure Sourcing Rules",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Sourcing Rules",
+      "description": "Sets up sourcing rules that define preferred suppliers, split percentages, and allocation rules for items",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/sourcingRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "SourcingRuleName", "type": "string", "description": "Name of the sourcing rule", "max_length": 80},
+        {"name": "SourcingRuleType", "type": "string", "description": "Type: Make, Buy, Transfer"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the sourcing rule", "max_length": 240},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date the rule becomes effective"},
+        {"name": "EffectiveEndDate", "type": "date", "description": "Date the rule expires"}
+      ],
+      "valid_values": {
+        "SourcingRuleType": ["Make", "Buy", "Transfer"]
+      },
+      "dependencies": [],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "PRC_BLANKET",
+      "task_name": "Configure Blanket Agreement Terms",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Blanket Purchase Agreement Terms",
+      "description": "Sets default terms and conditions for blanket purchase agreements including price breaks and release rules",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/blanketAgreementTerms",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TermsName", "type": "string", "description": "Name of the terms template", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the terms", "max_length": 240},
+        {"name": "AutoReleaseFlag", "type": "boolean", "description": "Whether releases are auto-created from requisitions", "default": false},
+        {"name": "PriceBreakType", "type": "string", "description": "Price break type: Cumulative, Non-Cumulative"},
+        {"name": "MinimumReleaseAmount", "type": "number", "description": "Minimum amount per release"}
+      ],
+      "valid_values": {
+        "PriceBreakType": ["Cumulative", "Non-Cumulative"]
+      },
+      "dependencies": [],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "PRC_SUPPLIER_QUAL",
+      "task_name": "Configure Supplier Qualification",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Supplier Qualification",
+      "description": "Sets up supplier qualification requirements and validation criteria for new and existing suppliers",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/supplierQualifications",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "QualificationName", "type": "string", "description": "Name of the qualification requirement", "max_length": 120}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the qualification", "max_length": 240},
+        {"name": "QualificationType", "type": "string", "description": "Type: Financial, Quality, Compliance, Capacity"},
+        {"name": "MandatoryFlag", "type": "boolean", "description": "Whether the qualification is mandatory", "default": false},
+        {"name": "RenewalFrequencyDays", "type": "integer", "description": "Days between required renewals"}
+      ],
+      "valid_values": {
+        "QualificationType": ["Financial", "Quality", "Compliance", "Capacity"]
+      },
+      "dependencies": [],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "PRC_AGENT",
+      "task_name": "Assign Procurement Agent",
+      "fsm_path": "Setup and Maintenance > Procurement > Manage Procurement Agents",
+      "description": "Assigns users as procurement agents with buying authority for specific categories or organizations",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/procurementAgents",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AgentName", "type": "string", "description": "Full name of the procurement agent", "max_length": 240},
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit the agent is authorized for", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "CategoryName", "type": "string", "description": "Procurement category the agent specializes in"},
+        {"name": "AuthorizationLimit", "type": "number", "description": "Maximum PO amount the agent can authorize"},
+        {"name": "CurrencyCode", "type": "string", "description": "Currency for the authorization limit", "max_length": 15, "default": "USD"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the agent assignment is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["PRC_BIZ_FUNC"],
+      "sequence_order": 45
+    }
+  ]
+}

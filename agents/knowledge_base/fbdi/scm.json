@@ -1,0 +1,344 @@
+{
+  "module": "scm",
+  "display_name": "Supply Chain Management",
+  "templates": [
+    {
+      "template_id": "InvTransactionsInterface",
+      "display_name": "Inventory Transactions Import",
+      "description": "Import inventory transactions including receipts, issues, transfers, and miscellaneous adjustments between organizations and subinventories",
+      "interface_table": "INV_TRANSACTIONS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "InvTransactionsInterface",
+          "description": "Inventory transaction records",
+          "columns": [
+            {"name": "TransactionType", "display_name": "Transaction Type", "data_type": "VARCHAR", "max_length": 80, "required": true, "description": "Transaction type name (e.g., Miscellaneous Receipt, Miscellaneous Issue, Subinventory Transfer, Direct Organization Transfer)"},
+            {"name": "TransactionDate", "display_name": "Transaction Date", "data_type": "DATE", "required": true, "description": "Transaction date in YYYY/MM/DD format"},
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item number being transacted"},
+            {"name": "TransactionQuantity", "display_name": "Transaction Quantity", "data_type": "NUMBER", "required": true, "description": "Quantity being transacted (positive for receipts, negative for issues)"},
+            {"name": "TransactionUOM", "display_name": "Transaction UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Unit of measure code (e.g., Ea, Kg, Lb)"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Inventory organization code (source for transfers)"},
+            {"name": "Subinventory", "display_name": "Subinventory", "data_type": "VARCHAR", "max_length": 10, "required": true, "description": "Source subinventory code"},
+            {"name": "Locator", "display_name": "Locator", "data_type": "VARCHAR", "max_length": 256, "required": false, "description": "Source locator within the subinventory"},
+            {"name": "TransferOrganizationCode", "display_name": "Transfer Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": false, "description": "Destination organization code (required for inter-org transfers)"},
+            {"name": "TransferSubinventory", "display_name": "Transfer Subinventory", "data_type": "VARCHAR", "max_length": 10, "required": false, "description": "Destination subinventory (required for transfers)"},
+            {"name": "TransferLocator", "display_name": "Transfer Locator", "data_type": "VARCHAR", "max_length": 256, "required": false, "description": "Destination locator within the transfer subinventory"},
+            {"name": "LotNumber", "display_name": "Lot Number", "data_type": "VARCHAR", "max_length": 80, "required": false, "description": "Lot number for lot-controlled items"},
+            {"name": "SerialNumber", "display_name": "Serial Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Serial number for serial-controlled items"},
+            {"name": "TransactionReference", "display_name": "Transaction Reference", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Free-text reference for the transaction"},
+            {"name": "ReasonName", "display_name": "Reason Name", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Transaction reason code"},
+            {"name": "TransactionCost", "display_name": "Transaction Cost", "data_type": "NUMBER", "required": false, "description": "Unit cost override for the transaction"}
+          ],
+          "control_columns": ["IMPORT_STATUS", "INTERFACE_ROW_ID"]
+        }
+      ],
+      "related_templates": ["InvTransferOrdersInterface"],
+      "common_defaults": {
+        "TransactionUOM": "Ea"
+      }
+    },
+    {
+      "template_id": "InvTransferOrdersInterface",
+      "display_name": "Transfer Orders Import",
+      "description": "Import inventory transfer orders between organizations with full shipping and receiving details",
+      "interface_table": "INV_TRANSFER_ORDERS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "InvTransferOrderHeaders",
+          "description": "Transfer order headers",
+          "columns": [
+            {"name": "TransferOrderNumber", "display_name": "Transfer Order Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Transfer order number (auto-generated if blank)"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Transfer order description"},
+            {"name": "SourceOrganizationCode", "display_name": "Source Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Shipping organization code"},
+            {"name": "DestinationOrganizationCode", "display_name": "Destination Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Receiving organization code"},
+            {"name": "ShipmentPriority", "display_name": "Shipment Priority", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Shipment priority (e.g., Standard, Urgent, High)"},
+            {"name": "ReceiptRouting", "display_name": "Receipt Routing", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Receipt routing: Direct, Standard, Inspection Required"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        },
+        {
+          "sheet_name": "InvTransferOrderLines",
+          "description": "Transfer order lines",
+          "columns": [
+            {"name": "TransferOrderNumber", "display_name": "Transfer Order Number", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Must match header transfer order number"},
+            {"name": "LineNumber", "display_name": "Line Number", "data_type": "NUMBER", "required": true, "description": "Sequential line number"},
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item being transferred"},
+            {"name": "Quantity", "display_name": "Quantity", "data_type": "NUMBER", "required": true, "description": "Quantity to transfer"},
+            {"name": "UOM", "display_name": "UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Unit of measure code"},
+            {"name": "SourceSubinventory", "display_name": "Source Subinventory", "data_type": "VARCHAR", "max_length": 10, "required": true, "description": "Source subinventory code"},
+            {"name": "SourceLocator", "display_name": "Source Locator", "data_type": "VARCHAR", "max_length": 256, "required": false, "description": "Source locator within subinventory"},
+            {"name": "DestinationSubinventory", "display_name": "Destination Subinventory", "data_type": "VARCHAR", "max_length": 10, "required": true, "description": "Destination subinventory code"},
+            {"name": "DestinationLocator", "display_name": "Destination Locator", "data_type": "VARCHAR", "max_length": 256, "required": false, "description": "Destination locator"},
+            {"name": "LotNumber", "display_name": "Lot Number", "data_type": "VARCHAR", "max_length": 80, "required": false, "description": "Lot number for lot-controlled items"},
+            {"name": "NeedByDate", "display_name": "Need By Date", "data_type": "DATE", "required": false, "description": "Required delivery date"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": ["InvTransactionsInterface"],
+      "common_defaults": {
+        "UOM": "Ea",
+        "ReceiptRouting": "Direct"
+      }
+    },
+    {
+      "template_id": "EgpItemInterface",
+      "display_name": "Item Import",
+      "description": "Import new items or update existing items in the product master including product hub attributes",
+      "interface_table": "EGP_ITEMS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "EgpItemInterface",
+          "description": "Item master records",
+          "columns": [
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Unique item number across the system"},
+            {"name": "ItemDescription", "display_name": "Item Description", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Item description"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Item master organization code"},
+            {"name": "PrimaryUOM", "display_name": "Primary UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Primary unit of measure (e.g., Ea, Kg)"},
+            {"name": "ItemType", "display_name": "Item Type", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Item type classification"},
+            {"name": "ItemStatus", "display_name": "Item Status", "data_type": "VARCHAR", "max_length": 10, "required": false, "description": "Item status (Active, Inactive, Pending)"},
+            {"name": "LotControlCode", "display_name": "Lot Control Code", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Lot control: No Control, Full Lot Control"},
+            {"name": "SerialControlCode", "display_name": "Serial Control Code", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Serial control: No Control, Predefined, At Receipt, At Sales Order Issue"},
+            {"name": "InventoryItemFlag", "display_name": "Inventory Item Flag", "data_type": "VARCHAR", "max_length": 1, "required": false, "description": "Y if item is stocked in inventory"},
+            {"name": "PurchasingItemFlag", "display_name": "Purchasing Item Flag", "data_type": "VARCHAR", "max_length": 1, "required": false, "description": "Y if item can be purchased"},
+            {"name": "CustomerOrderFlag", "display_name": "Customer Order Flag", "data_type": "VARCHAR", "max_length": 1, "required": false, "description": "Y if item can be ordered by customers"},
+            {"name": "ListPrice", "display_name": "List Price", "data_type": "NUMBER", "required": false, "description": "Standard list price for the item"},
+            {"name": "UnitWeight", "display_name": "Unit Weight", "data_type": "NUMBER", "required": false, "description": "Weight per unit"},
+            {"name": "WeightUOM", "display_name": "Weight UOM", "data_type": "VARCHAR", "max_length": 3, "required": false, "description": "Unit of measure for weight (e.g., Kg, Lb)"},
+            {"name": "LongDescription", "display_name": "Long Description", "data_type": "VARCHAR", "max_length": 4000, "required": false, "description": "Extended item description"}
+          ],
+          "control_columns": ["IMPORT_STATUS", "SET_ID"]
+        }
+      ],
+      "related_templates": ["EgpItemRevisionInterface", "EgpItemCategoriesInterface"],
+      "common_defaults": {
+        "PrimaryUOM": "Ea",
+        "ItemStatus": "Active",
+        "InventoryItemFlag": "Y"
+      }
+    },
+    {
+      "template_id": "EgpItemRevisionInterface",
+      "display_name": "Item Revision Import",
+      "description": "Import item revisions for engineering change management and product lifecycle tracking",
+      "interface_table": "EGP_ITEM_REVISIONS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "EgpItemRevisionInterface",
+          "description": "Item revision records",
+          "columns": [
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item number to create revision for"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Organization code"},
+            {"name": "Revision", "display_name": "Revision", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Revision code (e.g., A, B, 01, 02)"},
+            {"name": "RevisionDescription", "display_name": "Revision Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Description of the revision change"},
+            {"name": "EffectiveDate", "display_name": "Effective Date", "data_type": "DATE", "required": true, "description": "Date the revision becomes effective"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": ["EgpItemInterface"],
+      "common_defaults": {}
+    },
+    {
+      "template_id": "EgpItemCategoriesInterface",
+      "display_name": "Item Categories Import",
+      "description": "Import item category assignments for items across catalog categories",
+      "interface_table": "EGP_ITEM_CATEGORIES_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "EgpItemCategoriesInterface",
+          "description": "Item category assignments",
+          "columns": [
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item number to assign category"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Organization code"},
+            {"name": "CatalogName", "display_name": "Catalog Name", "data_type": "VARCHAR", "max_length": 40, "required": true, "description": "Catalog name for the category set"},
+            {"name": "CategoryName", "display_name": "Category Name", "data_type": "VARCHAR", "max_length": 40, "required": true, "description": "Category name within the catalog"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": ["EgpItemInterface"],
+      "common_defaults": {}
+    },
+    {
+      "template_id": "DooOrderImportTemplate",
+      "display_name": "Sales Orders Import",
+      "description": "Import sales orders including header, lines, and fulfillment details for Order Management",
+      "interface_table": "DOO_ORDER_HEADERS_ALL_INT",
+      "sheets": [
+        {
+          "sheet_name": "DooOrderHeadersInterface",
+          "description": "Sales order headers",
+          "columns": [
+            {"name": "SourceTransactionNumber", "display_name": "Source Transaction Number", "data_type": "VARCHAR", "max_length": 50, "required": true, "description": "Unique order reference from the source system"},
+            {"name": "SourceTransactionSystem", "display_name": "Source Transaction System", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Source system identifier"},
+            {"name": "OrderType", "display_name": "Order Type", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Sales order type"},
+            {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "max_length": 360, "required": true, "description": "Sold-to customer name"},
+            {"name": "CustomerAccountNumber", "display_name": "Customer Account Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Customer account number"},
+            {"name": "BusinessUnit", "display_name": "Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Business unit for the order"},
+            {"name": "RequestedShipDate", "display_name": "Requested Ship Date", "data_type": "DATE", "required": false, "description": "Customer requested shipping date"},
+            {"name": "FreezePriceFlag", "display_name": "Freeze Price Flag", "data_type": "VARCHAR", "max_length": 1, "required": false, "description": "Y to freeze pricing, N to allow repricing"},
+            {"name": "TransactionCurrencyCode", "display_name": "Transaction Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "ISO currency code for the order"},
+            {"name": "PaymentTerms", "display_name": "Payment Terms", "data_type": "VARCHAR", "max_length": 50, "required": false, "description": "Payment terms name"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        },
+        {
+          "sheet_name": "DooOrderLinesInterface",
+          "description": "Sales order lines",
+          "columns": [
+            {"name": "SourceTransactionNumber", "display_name": "Source Transaction Number", "data_type": "VARCHAR", "max_length": 50, "required": true, "description": "Must match header source transaction number"},
+            {"name": "SourceTransactionSystem", "display_name": "Source Transaction System", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Must match header source system"},
+            {"name": "SourceTransactionLineNumber", "display_name": "Source Transaction Line Number", "data_type": "VARCHAR", "max_length": 50, "required": true, "description": "Unique line reference within the order"},
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Ordered item number"},
+            {"name": "OrderedQuantity", "display_name": "Ordered Quantity", "data_type": "NUMBER", "required": true, "description": "Quantity ordered"},
+            {"name": "OrderedUOM", "display_name": "Ordered UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Unit of measure for the ordered quantity"},
+            {"name": "UnitSellingPrice", "display_name": "Unit Selling Price", "data_type": "NUMBER", "required": false, "description": "Selling price per unit"},
+            {"name": "RequestedShipDate", "display_name": "Requested Ship Date", "data_type": "DATE", "required": false, "description": "Line-level requested ship date"},
+            {"name": "ShipToCustomerName", "display_name": "Ship To Customer Name", "data_type": "VARCHAR", "max_length": 360, "required": false, "description": "Ship-to party name"},
+            {"name": "ShipToAddress", "display_name": "Ship To Address", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Ship-to address line 1"},
+            {"name": "RequestingBusinessUnit", "display_name": "Requesting Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Business unit requesting the item"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "SourceTransactionSystem": "LEGACY",
+        "OrderedUOM": "Ea",
+        "FreezePriceFlag": "N"
+      }
+    },
+    {
+      "template_id": "PorRequisitionInterface",
+      "display_name": "Purchase Requisitions Import",
+      "description": "Import purchase requisitions for procurement processing",
+      "interface_table": "POR_REQ_HEADERS_INTERFACE_ALL",
+      "sheets": [
+        {
+          "sheet_name": "PorRequisitionHeaders",
+          "description": "Requisition headers",
+          "columns": [
+            {"name": "RequisitionNumber", "display_name": "Requisition Number", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Requisition number (auto-generated if blank)"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Requisition description"},
+            {"name": "PreparerName", "display_name": "Preparer Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Name of the person creating the requisition"},
+            {"name": "BusinessUnit", "display_name": "Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Requisitioning business unit"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        },
+        {
+          "sheet_name": "PorRequisitionLines",
+          "description": "Requisition lines",
+          "columns": [
+            {"name": "RequisitionNumber", "display_name": "Requisition Number", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Must match header requisition number"},
+            {"name": "LineNumber", "display_name": "Line Number", "data_type": "NUMBER", "required": true, "description": "Sequential line number"},
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": false, "description": "Item number (for catalog items)"},
+            {"name": "ItemDescription", "display_name": "Item Description", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Description of requested item"},
+            {"name": "Quantity", "display_name": "Quantity", "data_type": "NUMBER", "required": true, "description": "Requested quantity"},
+            {"name": "UOM", "display_name": "UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Unit of measure code"},
+            {"name": "UnitPrice", "display_name": "Unit Price", "data_type": "NUMBER", "required": true, "description": "Estimated unit price"},
+            {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "ISO currency code"},
+            {"name": "NeedByDate", "display_name": "Need By Date", "data_type": "DATE", "required": false, "description": "Date the items are needed by"},
+            {"name": "DestinationOrganizationCode", "display_name": "Destination Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": false, "description": "Receiving organization code"},
+            {"name": "SuggestedVendorName", "display_name": "Suggested Vendor Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Preferred supplier name"},
+            {"name": "ChargeAccount", "display_name": "Charge Account", "data_type": "VARCHAR", "max_length": 250, "required": false, "description": "GL charge account for the requisition line"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "UOM": "Ea",
+        "CurrencyCode": "USD"
+      }
+    },
+    {
+      "template_id": "WieWorkOrderInterface",
+      "display_name": "Work Orders Import",
+      "description": "Import manufacturing work orders for discrete and process manufacturing",
+      "interface_table": "WIE_WORK_ORDERS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "WieWorkOrderInterface",
+          "description": "Work order records",
+          "columns": [
+            {"name": "WorkOrderNumber", "display_name": "Work Order Number", "data_type": "VARCHAR", "max_length": 120, "required": false, "description": "Work order number (auto-generated if blank)"},
+            {"name": "WorkOrderType", "display_name": "Work Order Type", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Standard, Nonstandard, Rework, Transform"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Manufacturing organization code"},
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item to be manufactured"},
+            {"name": "PlannedQuantity", "display_name": "Planned Quantity", "data_type": "NUMBER", "required": true, "description": "Planned production quantity"},
+            {"name": "UOM", "display_name": "UOM", "data_type": "VARCHAR", "max_length": 3, "required": true, "description": "Unit of measure for production"},
+            {"name": "PlannedStartDate", "display_name": "Planned Start Date", "data_type": "DATE", "required": true, "description": "Planned start date for production"},
+            {"name": "PlannedCompletionDate", "display_name": "Planned Completion Date", "data_type": "DATE", "required": true, "description": "Planned completion date"},
+            {"name": "CompletionSubinventory", "display_name": "Completion Subinventory", "data_type": "VARCHAR", "max_length": 10, "required": false, "description": "Subinventory for completed items"},
+            {"name": "CompletionLocator", "display_name": "Completion Locator", "data_type": "VARCHAR", "max_length": 256, "required": false, "description": "Locator for completed items"},
+            {"name": "WorkDefinitionName", "display_name": "Work Definition Name", "data_type": "VARCHAR", "max_length": 120, "required": false, "description": "Manufacturing work definition or routing"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "WorkOrderType": "Standard",
+        "UOM": "Ea"
+      }
+    },
+    {
+      "template_id": "CstCostImportInterface",
+      "display_name": "Cost Import",
+      "description": "Import item costs for standard costing and cost updates",
+      "interface_table": "CST_ITEM_COSTS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "CstCostImportInterface",
+          "description": "Item cost records",
+          "columns": [
+            {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "max_length": 300, "required": true, "description": "Item number for cost update"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Cost organization code"},
+            {"name": "CostElement", "display_name": "Cost Element", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Cost element: Material, Resource, Overhead, Material Overhead, Outside Processing"},
+            {"name": "CostType", "display_name": "Cost Type", "data_type": "VARCHAR", "max_length": 10, "required": true, "description": "Cost type (e.g., Frozen, Pending)"},
+            {"name": "UnitCost", "display_name": "Unit Cost", "data_type": "NUMBER", "required": true, "description": "Cost per unit for the cost element"},
+            {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "ISO currency code"},
+            {"name": "CostSubElement", "display_name": "Cost Sub-Element", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Cost sub-element for detailed cost breakdown"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "CostType": "Pending",
+        "CurrencyCode": "USD"
+      }
+    },
+    {
+      "template_id": "WshDeliveryInterface",
+      "display_name": "Shipping Delivery Import",
+      "description": "Import shipping delivery details for outbound logistics and carrier assignments",
+      "interface_table": "WSH_DELIVERIES_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "WshDeliveryInterface",
+          "description": "Shipping delivery records",
+          "columns": [
+            {"name": "DeliveryName", "display_name": "Delivery Name", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Delivery name (auto-generated if blank)"},
+            {"name": "OrganizationCode", "display_name": "Organization Code", "data_type": "VARCHAR", "max_length": 18, "required": true, "description": "Shipping organization code"},
+            {"name": "ShipFromLocationCode", "display_name": "Ship From Location Code", "data_type": "VARCHAR", "max_length": 60, "required": true, "description": "Ship from warehouse or location"},
+            {"name": "ShipToCustomerName", "display_name": "Ship To Customer Name", "data_type": "VARCHAR", "max_length": 360, "required": true, "description": "Customer name for delivery"},
+            {"name": "ShipToAddress", "display_name": "Ship To Address", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Destination address"},
+            {"name": "CarrierName", "display_name": "Carrier Name", "data_type": "VARCHAR", "max_length": 360, "required": false, "description": "Carrier name for the delivery"},
+            {"name": "ServiceLevel", "display_name": "Service Level", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Shipping service level (e.g., Ground, Express, Overnight)"},
+            {"name": "ShipDate", "display_name": "Ship Date", "data_type": "DATE", "required": false, "description": "Planned ship date"},
+            {"name": "TrackingNumber", "display_name": "Tracking Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Carrier tracking number"},
+            {"name": "FreightCost", "display_name": "Freight Cost", "data_type": "NUMBER", "required": false, "description": "Freight cost for the delivery"},
+            {"name": "FreightCostCurrency", "display_name": "Freight Cost Currency", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "Currency code for freight cost"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "ServiceLevel": "Ground"
+      }
+    }
+  ]
+}

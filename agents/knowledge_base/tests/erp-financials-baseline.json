@@ -1,0 +1,63 @@
+{
+  "suite_id": "erp-financials-baseline",
+  "display_name": "ERP Financials Baseline",
+  "module": "erp_financials",
+  "tests": [
+    {
+      "test_id": "REG_FIN_LEDGER_EXISTS",
+      "test_name": "Verify Ledgers endpoint is accessible",
+      "module": "erp_financials",
+      "test_type": "REGRESSION",
+      "description": "Confirms the ledgers REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/ledgers",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200 with items array",
+      "created_from": "baseline",
+      "tags": ["erp_financials", "baseline"]
+    },
+    {
+      "test_id": "REG_FIN_COA_EXISTS",
+      "test_name": "Verify Chart of Accounts endpoint is accessible",
+      "module": "erp_financials",
+      "test_type": "REGRESSION",
+      "description": "Confirms the chartOfAccounts REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/chartOfAccountsStructures",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["erp_financials", "baseline"]
+    },
+    {
+      "test_id": "REG_FIN_AP_TERMS_EXISTS",
+      "test_name": "Verify Payment Terms endpoint is accessible",
+      "module": "erp_financials",
+      "test_type": "REGRESSION",
+      "description": "Confirms the paymentTerms REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/payablesPaymentTerms",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["erp_financials", "baseline"]
+    },
+    {
+      "test_id": "REG_FIN_CURRENCY_EXISTS",
+      "test_name": "Verify Currencies endpoint is accessible",
+      "module": "erp_financials",
+      "test_type": "REGRESSION",
+      "description": "Confirms the currencies REST endpoint returns a valid response",
+      "endpoint": "/fscmRestApi/resources/11.13.18.05/currencies",
+      "http_method": "GET",
+      "query_params": {"limit": "1"},
+      "expected_values": {},
+      "pass_criteria": "Endpoint returns HTTP 200",
+      "created_from": "baseline",
+      "tags": ["erp_financials", "baseline"]
+    }
+  ]
+}

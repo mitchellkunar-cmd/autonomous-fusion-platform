@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "suites": {
+    "scm-inventory-baseline": {
+      "file": "scm-inventory-baseline.json",
+      "display_name": "SCM Inventory Baseline",
+      "module": "scm_inventory",
+      "test_count": 5
+    },
+    "erp-financials-baseline": {
+      "file": "erp-financials-baseline.json",
+      "display_name": "ERP Financials Baseline",
+      "module": "erp_financials",
+      "test_count": 4
+    }
+  }
+}

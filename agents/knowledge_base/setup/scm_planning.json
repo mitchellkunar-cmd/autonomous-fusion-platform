@@ -1,0 +1,186 @@
+{
+  "module": "scm_planning",
+  "display_name": "SCM - Planning",
+  "tasks": [
+    {
+      "task_id": "PLN_PARAMS",
+      "task_name": "Configure Planning Parameters",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Planning Parameters",
+      "description": "Sets organization-level planning parameters for demand and supply planning",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/planningParameters",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationCode", "type": "string", "description": "Organization code for planning", "max_length": 18},
+        {"name": "PlanningMethod", "type": "string", "description": "Planning method: MRP, Min-Max, Reorder Point, Kanban"}
+      ],
+      "optional_params": [
+        {"name": "PlanningHorizonDays", "type": "integer", "description": "Number of days for planning horizon", "default": 365},
+        {"name": "FrozenHorizonDays", "type": "integer", "description": "Number of frozen days where no changes are suggested", "default": 7},
+        {"name": "AutoReleaseFlag", "type": "boolean", "description": "Whether planned orders are auto-released", "default": false}
+      ],
+      "valid_values": {
+        "PlanningMethod": ["MRP", "Min-Max", "Reorder Point", "Kanban"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "PLN_DEMAND",
+      "task_name": "Create Demand Profile",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Demand Profiles",
+      "description": "Defines demand profiles that control how demand is forecasted, consumed, and prioritized",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/demandProfiles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ProfileName", "type": "string", "description": "Name of the demand profile", "max_length": 80},
+        {"name": "DemandType", "type": "string", "description": "Type: Forecast, Sales Order, Dependent Demand"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the profile", "max_length": 240},
+        {"name": "ForecastConsumptionFlag", "type": "boolean", "description": "Whether sales orders consume forecast", "default": true},
+        {"name": "ConsumptionHorizonDays", "type": "integer", "description": "Days for forecast consumption window", "default": 30}
+      ],
+      "valid_values": {
+        "DemandType": ["Forecast", "Sales Order", "Dependent Demand", "Transfer"]
+      },
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "PLN_SUPPLY",
+      "task_name": "Create Supply Profile",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Supply Profiles",
+      "description": "Defines supply profiles that control how supply is planned, sourced, and replenished",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/supplyProfiles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ProfileName", "type": "string", "description": "Name of the supply profile", "max_length": 80},
+        {"name": "SupplyType", "type": "string", "description": "Type: Purchase, Make, Transfer"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the profile", "max_length": 240},
+        {"name": "PreferredSourceType", "type": "string", "description": "Preferred source: Buy, Make, Transfer"},
+        {"name": "FixedLeadTimeDays", "type": "integer", "description": "Fixed lead time in days"}
+      ],
+      "valid_values": {
+        "SupplyType": ["Purchase", "Make", "Transfer"],
+        "PreferredSourceType": ["Buy", "Make", "Transfer"]
+      },
+      "dependencies": [],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "PLN_CYCLE",
+      "task_name": "Configure Planning Cycle",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Planning Cycles",
+      "description": "Sets up planning cycle parameters including run frequency, bucket size, and planning scope",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/planningCycles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CycleName", "type": "string", "description": "Name of the planning cycle", "max_length": 80},
+        {"name": "FrequencyCode", "type": "string", "description": "How often the plan runs: Daily, Weekly, Monthly"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the cycle", "max_length": 240},
+        {"name": "BucketType", "type": "string", "description": "Time bucket granularity: Day, Week, Month"},
+        {"name": "AutoRunFlag", "type": "boolean", "description": "Whether the cycle runs automatically", "default": false}
+      ],
+      "valid_values": {
+        "FrequencyCode": ["Daily", "Weekly", "Monthly"],
+        "BucketType": ["Day", "Week", "Month"]
+      },
+      "dependencies": [],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "PLN_EXCEPTION",
+      "task_name": "Configure Exception Rules",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Planning Exception Rules",
+      "description": "Defines exception rules that trigger alerts when planning conditions deviate from thresholds",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/planningExceptionRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the exception rule", "max_length": 80},
+        {"name": "ExceptionType", "type": "string", "description": "Type: Excess Supply, Shortage, Late Supply, Overdue Demand"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "ThresholdQuantity", "type": "number", "description": "Quantity threshold to trigger exception"},
+        {"name": "ThresholdDays", "type": "integer", "description": "Days threshold to trigger exception"},
+        {"name": "SeverityCode", "type": "string", "description": "Severity: Critical, High, Medium, Low"}
+      ],
+      "valid_values": {
+        "ExceptionType": ["Excess Supply", "Shortage", "Late Supply", "Overdue Demand"],
+        "SeverityCode": ["Critical", "High", "Medium", "Low"]
+      },
+      "dependencies": [],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "PLN_SOURCING",
+      "task_name": "Configure Planning Sourcing Rules",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Planning Sourcing Rules",
+      "description": "Sets up sourcing rules specific to planning that define where items should be sourced from",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/planningSourcingRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "SourcingRuleName", "type": "string", "description": "Name of the sourcing rule", "max_length": 80},
+        {"name": "SourceType", "type": "string", "description": "Source type: Buy, Make, Transfer"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "SourceOrganizationCode", "type": "string", "description": "Source organization code"},
+        {"name": "SupplierName", "type": "string", "description": "Preferred supplier name"},
+        {"name": "AllocationPercent", "type": "number", "description": "Percentage allocation to this source"}
+      ],
+      "valid_values": {
+        "SourceType": ["Buy", "Make", "Transfer"]
+      },
+      "dependencies": [],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "PLN_LEAD_TIME",
+      "task_name": "Create Lead Time Profile",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Lead Time Profiles",
+      "description": "Defines lead time profiles for items covering procurement, manufacturing, and transfer lead times",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/leadTimeProfiles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ProfileName", "type": "string", "description": "Name of the lead time profile", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the profile", "max_length": 240},
+        {"name": "ProcessingLeadTimeDays", "type": "integer", "description": "Processing or manufacturing lead time", "default": 1},
+        {"name": "PreProcessingLeadTimeDays", "type": "integer", "description": "Pre-processing lead time", "default": 0},
+        {"name": "PostProcessingLeadTimeDays", "type": "integer", "description": "Post-processing lead time", "default": 0}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "PLN_SAFETY_STOCK",
+      "task_name": "Configure Safety Stock Method",
+      "fsm_path": "Setup and Maintenance > Supply Chain Planning > Manage Safety Stock Methods",
+      "description": "Sets up safety stock calculation methods to maintain buffer inventory against demand variability",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/safetyStockMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "MethodName", "type": "string", "description": "Name of the safety stock method", "max_length": 80},
+        {"name": "CalculationType", "type": "string", "description": "How safety stock is calculated: Fixed Quantity, Days of Supply, Statistical"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the method", "max_length": 240},
+        {"name": "FixedQuantity", "type": "number", "description": "Fixed safety stock quantity (if Fixed Quantity type)"},
+        {"name": "DaysOfSupply", "type": "integer", "description": "Days of supply to maintain (if Days of Supply type)"},
+        {"name": "ServiceLevelPercent", "type": "number", "description": "Target service level percentage (if Statistical type)", "default": 95}
+      ],
+      "valid_values": {
+        "CalculationType": ["Fixed Quantity", "Days of Supply", "Statistical"]
+      },
+      "dependencies": [],
+      "sequence_order": 45
+    }
+  ]
+}

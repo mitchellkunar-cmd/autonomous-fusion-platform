@@ -1,0 +1,154 @@
+{
+  "module": "financials",
+  "display_name": "ERP Financials",
+  "templates": [
+    {
+      "template_id": "ApInvoicesInterface",
+      "display_name": "AP Invoices Import",
+      "description": "Import accounts payable invoices including standard, credit memo, debit memo, and prepayment types",
+      "interface_table": "AP_INVOICES_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "ApInvoicesInterface",
+          "description": "Invoice headers",
+          "columns": [
+            {"name": "InvoiceNumber", "display_name": "Invoice Number", "data_type": "VARCHAR", "max_length": 50, "required": true, "description": "Unique invoice number for the supplier invoice"},
+            {"name": "InvoiceAmount", "display_name": "Invoice Amount", "data_type": "NUMBER", "required": true, "description": "Total invoice amount in transaction currency"},
+            {"name": "InvoiceDate", "display_name": "Invoice Date", "data_type": "DATE", "required": true, "description": "Invoice date in YYYY/MM/DD format"},
+            {"name": "InvoiceCurrency", "display_name": "Invoice Currency", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "ISO currency code (e.g., USD, EUR, GBP)"},
+            {"name": "InvoiceType", "display_name": "Invoice Type", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Type of invoice: Standard, Credit Memo, Debit Memo, Prepayment"},
+            {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Supplier name — provide either VendorName or VendorNumber"},
+            {"name": "VendorNumber", "display_name": "Vendor Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Supplier number — provide either VendorName or VendorNumber"},
+            {"name": "VendorSiteCode", "display_name": "Vendor Site Code", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "Supplier site code for the invoice"},
+            {"name": "BusinessUnit", "display_name": "Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Business unit name for the invoice"},
+            {"name": "Source", "display_name": "Source", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Invoice source (e.g., Manual, ERS, EDI)"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Invoice header description"},
+            {"name": "PaymentTerms", "display_name": "Payment Terms", "data_type": "VARCHAR", "max_length": 50, "required": false, "description": "Payment terms name (e.g., Net 30, Net 60)"},
+            {"name": "PayGroup", "display_name": "Pay Group", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Payment group for scheduling payments"}
+          ],
+          "control_columns": ["IMPORT_STATUS", "IMPORT_SET"]
+        },
+        {
+          "sheet_name": "ApInvoiceLinesInterface",
+          "description": "Invoice lines",
+          "columns": [
+            {"name": "InvoiceNumber", "display_name": "Invoice Number", "data_type": "VARCHAR", "max_length": 50, "required": true, "description": "Must match the header invoice number"},
+            {"name": "LineNumber", "display_name": "Line Number", "data_type": "NUMBER", "required": true, "description": "Sequential line number within the invoice"},
+            {"name": "LineType", "display_name": "Line Type", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Line type: Item, Freight, Miscellaneous, Tax"},
+            {"name": "Amount", "display_name": "Amount", "data_type": "NUMBER", "required": true, "description": "Line amount in transaction currency"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Line description"},
+            {"name": "DistributionAccount", "display_name": "Distribution Account", "data_type": "VARCHAR", "max_length": 250, "required": false, "description": "GL account code combination for the distribution"},
+            {"name": "ItemDescription", "display_name": "Item Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Description of the purchased item"},
+            {"name": "Quantity", "display_name": "Quantity", "data_type": "NUMBER", "required": false, "description": "Quantity invoiced"},
+            {"name": "UnitPrice", "display_name": "Unit Price", "data_type": "NUMBER", "required": false, "description": "Unit price for the line item"},
+            {"name": "PONumber", "display_name": "PO Number", "data_type": "VARCHAR", "max_length": 20, "required": false, "description": "Matching purchase order number"},
+            {"name": "POLineNumber", "display_name": "PO Line Number", "data_type": "NUMBER", "required": false, "description": "Matching PO line number"}
+          ],
+          "control_columns": ["IMPORT_STATUS", "IMPORT_SET"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "Source": "Manual",
+        "InvoiceType": "Standard",
+        "InvoiceCurrency": "USD"
+      }
+    },
+    {
+      "template_id": "ArAutoInvoiceInterface",
+      "display_name": "AR Transactions Import",
+      "description": "Import accounts receivable transactions including invoices, credit memos, and debit memos via AutoInvoice",
+      "interface_table": "RA_INTERFACE_LINES_ALL",
+      "sheets": [
+        {
+          "sheet_name": "ArAutoInvoiceInterface",
+          "description": "AR transaction lines",
+          "columns": [
+            {"name": "TransactionType", "display_name": "Transaction Type", "data_type": "VARCHAR", "max_length": 20, "required": true, "description": "Transaction type name (e.g., Invoice, Credit Memo)"},
+            {"name": "TransactionNumber", "display_name": "Transaction Number", "data_type": "VARCHAR", "max_length": 20, "required": false, "description": "Transaction number (auto-generated if blank)"},
+            {"name": "TransactionDate", "display_name": "Transaction Date", "data_type": "DATE", "required": true, "description": "Transaction date in YYYY/MM/DD format"},
+            {"name": "BillToCustomerName", "display_name": "Bill To Customer Name", "data_type": "VARCHAR", "max_length": 360, "required": true, "description": "Customer name for the bill-to party"},
+            {"name": "BillToCustomerNumber", "display_name": "Bill To Customer Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Customer number for the bill-to party"},
+            {"name": "Amount", "display_name": "Amount", "data_type": "NUMBER", "required": true, "description": "Line amount in transaction currency"},
+            {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "ISO currency code"},
+            {"name": "LineType", "display_name": "Line Type", "data_type": "VARCHAR", "max_length": 20, "required": true, "description": "LINE for invoice lines"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Line description"},
+            {"name": "MemoLineName", "display_name": "Memo Line Name", "data_type": "VARCHAR", "max_length": 50, "required": false, "description": "Memo line for non-inventory items"},
+            {"name": "BusinessUnit", "display_name": "Business Unit", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Business unit name"},
+            {"name": "PaymentTerms", "display_name": "Payment Terms", "data_type": "VARCHAR", "max_length": 50, "required": false, "description": "Payment terms name"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "LineType": "LINE",
+        "CurrencyCode": "USD"
+      }
+    },
+    {
+      "template_id": "GlInterface",
+      "display_name": "GL Journal Import",
+      "description": "Import general ledger journal entries for manual and subledger adjustments",
+      "interface_table": "GL_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "GlInterface",
+          "description": "Journal entry lines",
+          "columns": [
+            {"name": "LedgerName", "display_name": "Ledger Name", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Name of the target ledger"},
+            {"name": "AccountingDate", "display_name": "Accounting Date", "data_type": "DATE", "required": true, "description": "Journal accounting date in YYYY/MM/DD format"},
+            {"name": "JournalSourceName", "display_name": "Journal Source Name", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Journal source (e.g., Manual, Spreadsheet)"},
+            {"name": "JournalCategoryName", "display_name": "Journal Category Name", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Journal category (e.g., Adjustment, Reclassification)"},
+            {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "ISO currency code for the journal"},
+            {"name": "JournalEntryName", "display_name": "Journal Entry Name", "data_type": "VARCHAR", "max_length": 100, "required": true, "description": "Batch name to group journal lines"},
+            {"name": "Segment1", "display_name": "Segment 1 (Company)", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Chart of accounts segment 1 — typically Company"},
+            {"name": "Segment2", "display_name": "Segment 2 (Department)", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Chart of accounts segment 2 — typically Department"},
+            {"name": "Segment3", "display_name": "Segment 3 (Account)", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Chart of accounts segment 3 — typically Natural Account"},
+            {"name": "Segment4", "display_name": "Segment 4 (Sub-Account)", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Chart of accounts segment 4 — optional"},
+            {"name": "Segment5", "display_name": "Segment 5 (Intercompany)", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Chart of accounts segment 5 — optional"},
+            {"name": "EnteredDrAmount", "display_name": "Entered Debit Amount", "data_type": "NUMBER", "required": false, "description": "Debit amount in entered currency — one of debit or credit per line"},
+            {"name": "EnteredCrAmount", "display_name": "Entered Credit Amount", "data_type": "NUMBER", "required": false, "description": "Credit amount in entered currency — one of debit or credit per line"},
+            {"name": "LineDescription", "display_name": "Line Description", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Description for the journal line"}
+          ],
+          "control_columns": ["STATUS", "GROUP_ID"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "JournalSourceName": "Spreadsheet",
+        "CurrencyCode": "USD",
+        "STATUS": "NEW"
+      }
+    },
+    {
+      "template_id": "FaAdditionsInterface",
+      "display_name": "Fixed Assets Import",
+      "description": "Import new fixed asset additions into Oracle Fixed Assets",
+      "interface_table": "FA_MASS_ADDITIONS",
+      "sheets": [
+        {
+          "sheet_name": "FaAdditionsInterface",
+          "description": "Asset additions",
+          "columns": [
+            {"name": "AssetNumber", "display_name": "Asset Number", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "Asset number (auto-generated if blank)"},
+            {"name": "Description", "display_name": "Description", "data_type": "VARCHAR", "max_length": 80, "required": true, "description": "Asset description"},
+            {"name": "AssetCategory", "display_name": "Asset Category", "data_type": "VARCHAR", "max_length": 210, "required": true, "description": "Asset category (e.g., Furniture, Vehicles, Equipment)"},
+            {"name": "BookTypeCode", "display_name": "Book Type Code", "data_type": "VARCHAR", "max_length": 15, "required": true, "description": "Corporate or tax book type code"},
+            {"name": "DatePlacedInService", "display_name": "Date Placed In Service", "data_type": "DATE", "required": true, "description": "Date the asset was placed in service"},
+            {"name": "FixedAssetsCost", "display_name": "Fixed Assets Cost", "data_type": "NUMBER", "required": true, "description": "Acquisition cost of the asset"},
+            {"name": "Units", "display_name": "Units", "data_type": "NUMBER", "required": false, "description": "Number of units for the asset"},
+            {"name": "ExpenseAccount", "display_name": "Expense Account", "data_type": "VARCHAR", "max_length": 250, "required": false, "description": "Depreciation expense account"},
+            {"name": "Location", "display_name": "Location", "data_type": "VARCHAR", "max_length": 200, "required": false, "description": "Physical location of the asset"},
+            {"name": "SerialNumber", "display_name": "Serial Number", "data_type": "VARCHAR", "max_length": 35, "required": false, "description": "Asset serial number for tracking"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": [],
+      "common_defaults": {
+        "BookTypeCode": "CORPORATE"
+      }
+    }
+  ]
+}

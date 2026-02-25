@@ -1,0 +1,472 @@
+{
+  "module": "hcm",
+  "display_name": "Human Capital Management",
+  "subject_areas": [
+    {
+      "description": "Workforce Management - Worker Assignment",
+      "columns": [
+        {
+          "name": "PersonId",
+          "display_name": "Person ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the person record",
+          "folder": "Worker"
+        },
+        {
+          "name": "PersonNumber",
+          "display_name": "Person Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable person number assigned to the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "DisplayName",
+          "display_name": "Display Name",
+          "data_type": "VARCHAR",
+          "description": "Full display name of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "EmailAddress",
+          "display_name": "Email Address",
+          "data_type": "VARCHAR",
+          "description": "Primary email address of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "DepartmentName",
+          "display_name": "Department Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the department the worker is assigned to",
+          "folder": "Organization"
+        },
+        {
+          "name": "JobName",
+          "display_name": "Job Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the job associated with the worker assignment",
+          "folder": "Assignment"
+        },
+        {
+          "name": "GradeName",
+          "display_name": "Grade Name",
+          "data_type": "VARCHAR",
+          "description": "Grade level assigned to the worker",
+          "folder": "Assignment"
+        },
+        {
+          "name": "LocationName",
+          "display_name": "Location Name",
+          "data_type": "VARCHAR",
+          "description": "Work location name for the assignment",
+          "folder": "Assignment"
+        },
+        {
+          "name": "ManagerDisplayName",
+          "display_name": "Manager Display Name",
+          "data_type": "VARCHAR",
+          "description": "Full display name of the worker's direct manager",
+          "folder": "Manager"
+        },
+        {
+          "name": "HireDate",
+          "display_name": "Hire Date",
+          "data_type": "DATE",
+          "description": "Date the worker was hired into the organization",
+          "folder": "Dates"
+        },
+        {
+          "name": "TerminationDate",
+          "display_name": "Termination Date",
+          "data_type": "DATE",
+          "description": "Date the worker was terminated, null if currently active",
+          "folder": "Dates"
+        },
+        {
+          "name": "AssignmentStatusType",
+          "display_name": "Assignment Status Type",
+          "data_type": "VARCHAR",
+          "description": "Current status of the worker assignment (ACTIVE, SUSPENDED, INACTIVE)",
+          "folder": "Assignment"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "AssignmentStatusType",
+          "operator": "=",
+          "typical_values": [
+            "ACTIVE"
+          ]
+        },
+        {
+          "column": "DepartmentName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "HireDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.PayrollResultsAM",
+        "oracle.apps.hcm.model.analytics.applicationModule.AbsenceManagementAM"
+      ],
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM",
+      "display_name": "Workforce Management"
+    },
+    {
+      "description": "Payroll - Run Results",
+      "columns": [
+        {
+          "name": "PersonNumber",
+          "display_name": "Person Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable person number of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "DisplayName",
+          "display_name": "Display Name",
+          "data_type": "VARCHAR",
+          "description": "Full display name of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "PayrollName",
+          "display_name": "Payroll Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the payroll definition",
+          "folder": "Payroll"
+        },
+        {
+          "name": "PeriodName",
+          "display_name": "Period Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the payroll period (e.g. January 2026 Monthly)",
+          "folder": "Payroll"
+        },
+        {
+          "name": "ElementName",
+          "display_name": "Element Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the payroll element (e.g. Basic Salary, Tax)",
+          "folder": "Element"
+        },
+        {
+          "name": "ElementClassification",
+          "display_name": "Element Classification",
+          "data_type": "VARCHAR",
+          "description": "Classification category of the element (EARNINGS, DEDUCTIONS, TAXES)",
+          "folder": "Element"
+        },
+        {
+          "name": "Amount",
+          "display_name": "Amount",
+          "data_type": "NUMBER",
+          "description": "Monetary amount of the payroll run result for the element",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "ISO currency code for the amount (e.g. USD, EUR)",
+          "folder": "Amounts"
+        },
+        {
+          "name": "PayrollRelationshipNumber",
+          "display_name": "Payroll Relationship Number",
+          "data_type": "VARCHAR",
+          "description": "Unique identifier for the payroll relationship",
+          "folder": "Payroll"
+        },
+        {
+          "name": "EffectiveDate",
+          "display_name": "Effective Date",
+          "data_type": "DATE",
+          "description": "Effective date of the payroll run result",
+          "folder": "Payroll"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "PayrollName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "PeriodName",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "ElementClassification",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.PayrollResultsAM",
+      "display_name": "Payroll Results"
+    },
+    {
+      "description": "Absence Management - Absence Records",
+      "columns": [
+        {
+          "name": "PersonNumber",
+          "display_name": "Person Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable person number of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "DisplayName",
+          "display_name": "Display Name",
+          "data_type": "VARCHAR",
+          "description": "Full display name of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "AbsenceType",
+          "display_name": "Absence Type",
+          "data_type": "VARCHAR",
+          "description": "Type of absence (e.g. Vacation, Sick Leave, Maternity)",
+          "folder": "Absence"
+        },
+        {
+          "name": "AbsenceStatus",
+          "display_name": "Absence Status",
+          "data_type": "VARCHAR",
+          "description": "Current status of the absence record (SUBMITTED, APPROVED, COMPLETED)",
+          "folder": "Absence"
+        },
+        {
+          "name": "StartDate",
+          "display_name": "Start Date",
+          "data_type": "DATE",
+          "description": "Start date of the absence period",
+          "folder": "Absence"
+        },
+        {
+          "name": "EndDate",
+          "display_name": "End Date",
+          "data_type": "DATE",
+          "description": "End date of the absence period",
+          "folder": "Absence"
+        },
+        {
+          "name": "Duration",
+          "display_name": "Duration",
+          "data_type": "NUMBER",
+          "description": "Total duration of the absence in the specified unit of measure",
+          "folder": "Duration"
+        },
+        {
+          "name": "UnitOfMeasure",
+          "display_name": "Unit of Measure",
+          "data_type": "VARCHAR",
+          "description": "Unit used to measure absence duration (DAYS, HOURS)",
+          "folder": "Duration"
+        },
+        {
+          "name": "DepartmentName",
+          "display_name": "Department Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the department the worker belongs to",
+          "folder": "Worker"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "AbsenceStatus",
+          "operator": "=",
+          "typical_values": [
+            "APPROVED"
+          ]
+        },
+        {
+          "column": "StartDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        },
+        {
+          "column": "AbsenceType",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.AbsenceManagementAM",
+      "display_name": "Absence Management"
+    },
+    {
+      "description": "Talent Management - Talent Profile",
+      "columns": [
+        {
+          "name": "PersonNumber",
+          "display_name": "Person Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable person number of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "DisplayName",
+          "display_name": "Display Name",
+          "data_type": "VARCHAR",
+          "description": "Full display name of the worker",
+          "folder": "Worker"
+        },
+        {
+          "name": "ContentType",
+          "display_name": "Content Type",
+          "data_type": "VARCHAR",
+          "description": "Type of talent profile content (COMPETENCY, CERTIFICATION, EDUCATION, LANGUAGE)",
+          "folder": "Talent"
+        },
+        {
+          "name": "ContentItemName",
+          "display_name": "Content Item Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the specific talent content item (e.g. Java Programming, MBA)",
+          "folder": "Talent"
+        },
+        {
+          "name": "Proficiency",
+          "display_name": "Proficiency",
+          "data_type": "VARCHAR",
+          "description": "Proficiency or skill level for the content item",
+          "folder": "Talent"
+        },
+        {
+          "name": "DateFrom",
+          "display_name": "Date From",
+          "data_type": "DATE",
+          "description": "Start date of the talent profile entry",
+          "folder": "Dates"
+        },
+        {
+          "name": "DateTo",
+          "display_name": "Date To",
+          "data_type": "DATE",
+          "description": "End date of the talent profile entry, null if current",
+          "folder": "Dates"
+        },
+        {
+          "name": "DepartmentName",
+          "display_name": "Department Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the department the worker belongs to",
+          "folder": "Worker"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "ContentType",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "DateFrom",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.TalentProfileAM",
+      "display_name": "Talent Profile"
+    },
+    {
+      "description": "Recruiting - Requisitions and Candidates",
+      "columns": [
+        {
+          "name": "RequisitionId",
+          "display_name": "Requisition ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the requisition record",
+          "folder": "Requisition"
+        },
+        {
+          "name": "RequisitionNumber",
+          "display_name": "Requisition Number",
+          "data_type": "VARCHAR",
+          "description": "Human-readable requisition number",
+          "folder": "Requisition"
+        },
+        {
+          "name": "RequisitionTitle",
+          "display_name": "Requisition Title",
+          "data_type": "VARCHAR",
+          "description": "Title or name of the job requisition",
+          "folder": "Requisition"
+        },
+        {
+          "name": "DepartmentName",
+          "display_name": "Department Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the hiring department",
+          "folder": "Organization"
+        },
+        {
+          "name": "RequisitionStatus",
+          "display_name": "Requisition Status",
+          "data_type": "VARCHAR",
+          "description": "Current status of the requisition (OPEN, FILLED, CANCELLED, DRAFT)",
+          "folder": "Requisition"
+        },
+        {
+          "name": "NumberOfOpenings",
+          "display_name": "Number of Openings",
+          "data_type": "NUMBER",
+          "description": "Total number of open positions for this requisition",
+          "folder": "Metrics"
+        },
+        {
+          "name": "CandidateCount",
+          "display_name": "Candidate Count",
+          "data_type": "NUMBER",
+          "description": "Number of candidates who have applied to this requisition",
+          "folder": "Metrics"
+        },
+        {
+          "name": "PostingDate",
+          "display_name": "Posting Date",
+          "data_type": "DATE",
+          "description": "Date the requisition was posted for candidates",
+          "folder": "Requisition"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the business unit associated with the requisition",
+          "folder": "Organization"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "RequisitionStatus",
+          "operator": "=",
+          "typical_values": [
+            "OPEN"
+          ]
+        },
+        {
+          "column": "PostingDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [],
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.RecruitingAM",
+      "display_name": "Recruiting"
+    }
+  ]
+}

@@ -1,0 +1,329 @@
+{
+  "module": "procurement",
+  "display_name": "Procurement",
+  "subject_areas": [
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM",
+      "description": "Purchase order header-level transactions including order amounts, vendor details, approval status, and business unit assignment.",
+      "columns": [
+        {
+          "name": "PoHeaderId",
+          "display_name": "PO Header ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the purchase order header.",
+          "folder": "Purchase Order"
+        },
+        {
+          "name": "PONumber",
+          "display_name": "PO Number",
+          "data_type": "VARCHAR",
+          "description": "Purchase order number.",
+          "folder": "Purchase Order"
+        },
+        {
+          "name": "VendorName",
+          "display_name": "Vendor Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the supplier on the purchase order.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "VendorSiteCode",
+          "display_name": "Vendor Site Code",
+          "data_type": "VARCHAR",
+          "description": "Supplier site code for the purchase order.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "BuyerName",
+          "display_name": "Buyer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the buyer assigned to the purchase order.",
+          "folder": "Purchase Order"
+        },
+        {
+          "name": "TotalAmount",
+          "display_name": "Total Amount",
+          "data_type": "NUMBER",
+          "description": "Total amount of the purchase order.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "CurrencyCode",
+          "display_name": "Currency Code",
+          "data_type": "VARCHAR",
+          "description": "Currency code of the purchase order.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the purchase order: APPROVED, OPEN, CLOSED, or CANCELLED.",
+          "folder": "Purchase Order"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time the purchase order was created.",
+          "folder": "Audit"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Business unit that owns the purchase order.",
+          "folder": "Organization"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "IN",
+          "typical_values": [
+            "OPEN",
+            "APPROVED"
+          ]
+        },
+        {
+          "column": "CreationDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        },
+        {
+          "column": "VendorName",
+          "operator": "=",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoLineAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcRequisitionHeaderAM"
+      ],
+      "display_name": "Purchase Orders - Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcRequisitionHeaderAM",
+      "description": "Purchase requisition header-level transactions including preparer details, approval workflow status, and amounts.",
+      "columns": [
+        {
+          "name": "RequisitionHeaderId",
+          "display_name": "Requisition Header ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the requisition header.",
+          "folder": "Requisition"
+        },
+        {
+          "name": "RequisitionNumber",
+          "display_name": "Requisition Number",
+          "data_type": "VARCHAR",
+          "description": "Requisition number.",
+          "folder": "Requisition"
+        },
+        {
+          "name": "PreparerName",
+          "display_name": "Preparer Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the person who prepared the requisition.",
+          "folder": "Requisition"
+        },
+        {
+          "name": "TotalAmount",
+          "display_name": "Total Amount",
+          "data_type": "NUMBER",
+          "description": "Total amount of the requisition.",
+          "folder": "Amounts"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the requisition: APPROVED, PENDING_APPROVAL, or WITHDRAWN.",
+          "folder": "Requisition"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time the requisition was created.",
+          "folder": "Audit"
+        },
+        {
+          "name": "BusinessUnitName",
+          "display_name": "Business Unit Name",
+          "data_type": "VARCHAR",
+          "description": "Business unit that owns the requisition.",
+          "folder": "Organization"
+        },
+        {
+          "name": "Description",
+          "display_name": "Description",
+          "data_type": "VARCHAR",
+          "description": "Free-text description of the requisition.",
+          "folder": "Requisition"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "CreationDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM"
+      ],
+      "display_name": "Requisitions - Transactions"
+    },
+    {
+      "id": "oracle.apps.prc.model.analytics.applicationModule.PrcNegotiationAM",
+      "description": "Sourcing negotiation events including RFQs, auctions, and RFIs with their lifecycle dates and statuses.",
+      "columns": [
+        {
+          "name": "NegotiationId",
+          "display_name": "Negotiation ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the sourcing negotiation.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "NegotiationNumber",
+          "display_name": "Negotiation Number",
+          "data_type": "VARCHAR",
+          "description": "Negotiation document number.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "NegotiationTitle",
+          "display_name": "Negotiation Title",
+          "data_type": "VARCHAR",
+          "description": "Title or name of the negotiation event.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "NegotiationType",
+          "display_name": "Negotiation Type",
+          "data_type": "VARCHAR",
+          "description": "Type of negotiation: RFQ, AUCTION, or RFI.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "StatusCode",
+          "display_name": "Status Code",
+          "data_type": "VARCHAR",
+          "description": "Current status of the negotiation.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "OpenDate",
+          "display_name": "Open Date",
+          "data_type": "DATE",
+          "description": "Date the negotiation was opened for supplier responses.",
+          "folder": "Negotiation"
+        },
+        {
+          "name": "CloseDate",
+          "display_name": "Close Date",
+          "data_type": "DATE",
+          "description": "Date the negotiation closes for supplier responses.",
+          "folder": "Negotiation"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "StatusCode",
+          "operator": "=",
+          "typical_values": []
+        },
+        {
+          "column": "OpenDate",
+          "operator": "BETWEEN",
+          "typical_values": []
+        }
+      ],
+      "related_subject_areas": [],
+      "display_name": "Sourcing - Negotiations"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcSupplierAM",
+      "description": "Supplier master directory including vendor details, classification, tax identifiers, and active status.",
+      "columns": [
+        {
+          "name": "VendorId",
+          "display_name": "Vendor ID",
+          "data_type": "NUMBER",
+          "description": "Unique identifier for the supplier.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "VendorName",
+          "display_name": "Vendor Name",
+          "data_type": "VARCHAR",
+          "description": "Name of the supplier.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "VendorNumber",
+          "display_name": "Vendor Number",
+          "data_type": "VARCHAR",
+          "description": "Supplier number assigned in the system.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "VendorTypeLookupCode",
+          "display_name": "Vendor Type",
+          "data_type": "VARCHAR",
+          "description": "Classification type of the supplier.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "SupplierStatus",
+          "display_name": "Supplier Status",
+          "data_type": "VARCHAR",
+          "description": "Current status of the supplier: ACTIVE or INACTIVE.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "TaxpayerId",
+          "display_name": "Taxpayer ID",
+          "data_type": "VARCHAR",
+          "description": "Tax identification number of the supplier.",
+          "folder": "Supplier"
+        },
+        {
+          "name": "Country",
+          "display_name": "Country",
+          "data_type": "VARCHAR",
+          "description": "Country where the supplier is located.",
+          "folder": "Address"
+        },
+        {
+          "name": "CreationDate",
+          "display_name": "Creation Date",
+          "data_type": "TIMESTAMP",
+          "description": "Date and time the supplier record was created.",
+          "folder": "Audit"
+        }
+      ],
+      "common_filters": [
+        {
+          "column": "SupplierStatus",
+          "operator": "=",
+          "typical_values": [
+            "ACTIVE"
+          ]
+        }
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM"
+      ],
+      "display_name": "Suppliers - Directory"
+    }
+  ]
+}

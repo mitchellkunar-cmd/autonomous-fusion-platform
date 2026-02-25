@@ -1,0 +1,302 @@
+{
+  "module": "scm_inventory",
+  "display_name": "SCM - Inventory Management",
+  "tasks": [
+    {
+      "task_id": "INV_ORG",
+      "task_name": "Create Inventory Organization",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Inventory Organizations",
+      "description": "Creates a new inventory organization for managing items, on-hand balances, and transactions",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationCode", "type": "string", "description": "Short code for the organization (e.g., DAL, AUS)", "max_length": 18},
+        {"name": "OrganizationName", "type": "string", "description": "Full name of the inventory organization", "max_length": 240},
+        {"name": "ManagementBusinessUnitName", "type": "string", "description": "Business unit that manages this organization", "max_length": 240},
+        {"name": "LegalEntityName", "type": "string", "description": "Legal entity the organization belongs to", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "ItemMasterOrganizationCode", "type": "string", "description": "Code of the item master organization", "max_length": 18},
+        {"name": "ItemMasterOrganizationName", "type": "string", "description": "Name of the item master organization", "max_length": 240},
+        {"name": "LocationCode", "type": "string", "description": "Physical location code", "max_length": 60},
+        {"name": "CalendarCode", "type": "string", "description": "Manufacturing calendar code", "max_length": 10},
+        {"name": "NegativeInventoryAllowedFlag", "type": "boolean", "description": "Whether negative on-hand is allowed", "default": false},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the organization is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "INV_SUBINV",
+      "task_name": "Create Subinventory",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Subinventories",
+      "description": "Creates a subinventory within an inventory organization for physical or logical storage segmentation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/Subinventories",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the parent inventory organization (path param)"},
+        {"name": "SubinventoryCode", "type": "string", "description": "Short code for the subinventory (e.g., Raw, FG, WIP)", "max_length": 10},
+        {"name": "SubinventoryDescription", "type": "string", "description": "Description of the subinventory", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "InventoryAssetFlag", "type": "boolean", "description": "Whether items in this subinventory are treated as inventory assets", "default": true},
+        {"name": "QuantityTrackedFlag", "type": "boolean", "description": "Whether on-hand quantity is tracked", "default": true},
+        {"name": "LocatorControlCode", "type": "integer", "description": "Locator control: 1=None, 2=Prespecified, 3=Dynamic, 4=Determined at subinventory", "default": 1},
+        {"name": "ReservableFlag", "type": "boolean", "description": "Whether items can be reserved in this subinventory", "default": true},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the subinventory is active", "default": true}
+      ],
+      "valid_values": {
+        "LocatorControlCode": [1, 2, 3, 4]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "INV_LOCATOR",
+      "task_name": "Create Locator",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Locators",
+      "description": "Creates a stock locator within a subinventory for precise bin/rack/shelf tracking",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/Locators",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"},
+        {"name": "LocatorName", "type": "string", "description": "Locator name or code (e.g., A.1.01 for Aisle.Rack.Shelf)", "max_length": 256},
+        {"name": "SubinventoryCode", "type": "string", "description": "Subinventory this locator belongs to", "max_length": 10}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Locator description", "max_length": 256},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the locator is active", "default": true},
+        {"name": "PickingOrder", "type": "integer", "description": "Order priority for pick release"}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_SUBINV"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "INV_ITEM_CLASS",
+      "task_name": "Manage Item Classes",
+      "fsm_path": "Setup and Maintenance > Product Management > Manage Item Classes",
+      "description": "Defines item classification hierarchy for organizing items by type, function, or category",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/itemClasses",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ItemClassName", "type": "string", "description": "Name of the item class", "max_length": 40},
+        {"name": "ItemClassCode", "type": "string", "description": "Code of the item class", "max_length": 40}
+      ],
+      "optional_params": [
+        {"name": "ParentItemClassCode", "type": "string", "description": "Parent class code for hierarchical classification"},
+        {"name": "Description", "type": "string", "description": "Description of the item class", "max_length": 240}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "INV_ITEM_TEMPLATE",
+      "task_name": "Manage Item Templates",
+      "fsm_path": "Setup and Maintenance > Product Management > Manage Item Templates",
+      "description": "Defines templates with pre-populated attribute values to accelerate item creation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/itemTemplates",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TemplateName", "type": "string", "description": "Name of the item template", "max_length": 30},
+        {"name": "Description", "type": "string", "description": "Description of what this template configures", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "ItemClassCode", "type": "string", "description": "Item class this template applies to"},
+        {"name": "InventoryItemFlag", "type": "boolean", "description": "Default: item is an inventory item", "default": true},
+        {"name": "PurchasingItemFlag", "type": "boolean", "description": "Default: item can be purchased"},
+        {"name": "CustomerOrderFlag", "type": "boolean", "description": "Default: item can be ordered by customers"},
+        {"name": "LotControlCode", "type": "string", "description": "Default lot control setting"},
+        {"name": "SerialControlCode", "type": "string", "description": "Default serial control setting"}
+      ],
+      "valid_values": {
+        "LotControlCode": ["No control", "Full control"],
+        "SerialControlCode": ["No control", "Predefined", "At receipt", "At sales order issue"]
+      },
+      "dependencies": ["INV_ITEM_CLASS"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "INV_UOM",
+      "task_name": "Manage Units of Measure",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Units of Measure",
+      "description": "Sets up unit of measure classes, base units, and inter-class conversions",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/unitsOfMeasure",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "UOMCode", "type": "string", "description": "Short code for the UOM (e.g., Ea, Kg, Lb)", "max_length": 3},
+        {"name": "UnitOfMeasure", "type": "string", "description": "Full name of the unit (e.g., Each, Kilogram)", "max_length": 25},
+        {"name": "UOMClassCode", "type": "string", "description": "UOM class (e.g., Quantity, Weight, Volume)", "max_length": 10},
+        {"name": "BaseUOMFlag", "type": "boolean", "description": "Whether this is the base unit of its class"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the unit of measure", "max_length": 240}
+      ],
+      "valid_values": {
+        "UOMClassCode": ["Quantity", "Weight", "Volume", "Length", "Area", "Time"]
+      },
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "INV_CYCLE_COUNT",
+      "task_name": "Define Cycle Count",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cycle Count Definitions",
+      "description": "Defines cycle counting rules for periodic inventory accuracy verification",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/CycleCountDefinitions",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"},
+        {"name": "CycleCountName", "type": "string", "description": "Name of the cycle count definition", "max_length": 30},
+        {"name": "CountFrequency", "type": "integer", "description": "Number of days between counts"}
+      ],
+      "optional_params": [
+        {"name": "ABCClassificationSetName", "type": "string", "description": "ABC set used for count frequency prioritization"},
+        {"name": "ApprovalRequiredFlag", "type": "boolean", "description": "Whether count adjustments require approval", "default": true},
+        {"name": "AutoScheduleFlag", "type": "boolean", "description": "Whether counts are auto-scheduled", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 60
+    },
+    {
+      "task_id": "INV_ABC_CLASS",
+      "task_name": "Define ABC Classification Set",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage ABC Classification Sets",
+      "description": "Defines ABC (Pareto) classification sets for inventory value analysis and prioritization",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/ABCClassificationSets",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"},
+        {"name": "ClassificationSetName", "type": "string", "description": "Name of the ABC classification set", "max_length": 40}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the classification set", "max_length": 240},
+        {"name": "ClassAPercentage", "type": "number", "description": "Percentage threshold for class A items", "default": 80},
+        {"name": "ClassBPercentage", "type": "number", "description": "Percentage threshold for class B items", "default": 15}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 55
+    },
+    {
+      "task_id": "INV_MINMAX",
+      "task_name": "Configure Min-Max Planning Parameters",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Planning Parameters",
+      "description": "Sets minimum and maximum inventory levels for automatic replenishment planning",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/PlanningParameters",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"},
+        {"name": "ItemNumber", "type": "string", "description": "Item to set planning parameters for"},
+        {"name": "MinimumQuantity", "type": "number", "description": "Minimum on-hand quantity before reorder"},
+        {"name": "MaximumQuantity", "type": "number", "description": "Maximum target on-hand quantity"}
+      ],
+      "optional_params": [
+        {"name": "FixedOrderQuantity", "type": "number", "description": "Fixed reorder quantity (overrides max-min calculation)"},
+        {"name": "FixedDaysSupply", "type": "integer", "description": "Number of days of demand to cover"},
+        {"name": "SourceOrganizationCode", "type": "string", "description": "Source organization for replenishment"}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 70
+    },
+    {
+      "task_id": "INV_MATERIAL_STATUS",
+      "task_name": "Configure Material Status Control",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Material Statuses",
+      "description": "Defines material statuses that control which transactions are allowed on inventory",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/materialStatuses",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "StatusCode", "type": "string", "description": "Short code for the material status", "max_length": 10},
+        {"name": "StatusName", "type": "string", "description": "Display name of the status", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the status", "max_length": 240},
+        {"name": "ReceiptAllowedFlag", "type": "boolean", "description": "Whether receipts are allowed", "default": true},
+        {"name": "ShipmentAllowedFlag", "type": "boolean", "description": "Whether shipments are allowed", "default": true},
+        {"name": "TransferAllowedFlag", "type": "boolean", "description": "Whether transfers are allowed", "default": true},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the status is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 8
+    },
+    {
+      "task_id": "INV_LOT_SERIAL",
+      "task_name": "Configure Lot and Serial Generation Rules",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Lot and Serial Number Generation",
+      "description": "Configures automatic generation rules for lot numbers and serial numbers",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/LotSerialGenerationRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"},
+        {"name": "RuleType", "type": "string", "description": "Whether this rule is for LOT or SERIAL generation"},
+        {"name": "Prefix", "type": "string", "description": "Prefix for generated numbers", "max_length": 30},
+        {"name": "StartNumber", "type": "integer", "description": "Starting sequence number"}
+      ],
+      "optional_params": [
+        {"name": "TotalLength", "type": "integer", "description": "Total length of the generated number including prefix"},
+        {"name": "Suffix", "type": "string", "description": "Suffix for generated numbers", "max_length": 10}
+      ],
+      "valid_values": {
+        "RuleType": ["LOT", "SERIAL"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "INV_RECEIVING_PARAMS",
+      "task_name": "Configure Receiving Parameters",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Receiving Parameters",
+      "description": "Sets organization-level receiving parameters including routing, tolerance, and substitution rules",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/ReceivingParameters",
+      "http_method": "PATCH",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the inventory organization (path param)"}
+      ],
+      "optional_params": [
+        {"name": "ReceiptRouting", "type": "string", "description": "Default receipt routing: Direct, Standard, Inspection Required"},
+        {"name": "OverReceiptTolerance", "type": "number", "description": "Percentage tolerance for over-receipt", "default": 0},
+        {"name": "EarlyReceiptDays", "type": "integer", "description": "Number of days before promise date receiving is allowed", "default": 5},
+        {"name": "LateReceiptDays", "type": "integer", "description": "Number of days after promise date receiving is allowed", "default": 5},
+        {"name": "SubstituteReceiptAllowedFlag", "type": "boolean", "description": "Whether substitute items can be received", "default": false}
+      ],
+      "valid_values": {
+        "ReceiptRouting": ["Direct", "Standard", "Inspection Required"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 50
+    },
+    {
+      "task_id": "INV_INTERORG_PARAMS",
+      "task_name": "Configure Interorganization Transfer Parameters",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Interorganization Parameters",
+      "description": "Defines transfer relationships and rules between inventory organizations including transfer charges and receipt routing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/InterorganizationParameters",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "Source organization ID (path param)"},
+        {"name": "DestinationOrganizationCode", "type": "string", "description": "Destination organization code"},
+        {"name": "TransferType", "type": "string", "description": "Type of transfer: Direct, Intransit"}
+      ],
+      "optional_params": [
+        {"name": "ReceiptRouting", "type": "string", "description": "Receipt routing at destination: Direct, Standard, Inspection Required"},
+        {"name": "TransferChargeType", "type": "string", "description": "How transfer charges are calculated: None, Predefined percent, Requested value"},
+        {"name": "TransferChargePercent", "type": "number", "description": "Transfer charge percentage if applicable"},
+        {"name": "FOBPoint", "type": "string", "description": "Free On Board point: Shipment, Receipt"}
+      ],
+      "valid_values": {
+        "TransferType": ["Direct", "Intransit"],
+        "ReceiptRouting": ["Direct", "Standard", "Inspection Required"],
+        "TransferChargeType": ["None", "Predefined percent", "Requested value"],
+        "FOBPoint": ["Shipment", "Receipt"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 45
+    }
+  ]
+}

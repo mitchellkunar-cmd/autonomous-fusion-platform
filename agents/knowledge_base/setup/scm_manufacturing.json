@@ -1,0 +1,182 @@
+{
+  "module": "scm_manufacturing",
+  "display_name": "SCM - Manufacturing",
+  "tasks": [
+    {
+      "task_id": "MFG_PLANT_PARAMS",
+      "task_name": "Configure Plant Parameters",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Plant Parameters",
+      "description": "Sets manufacturing plant-level parameters including scheduling, costing, and production defaults",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/inventoryOrganizations/{OrganizationId}/child/PlantParameters",
+      "http_method": "PATCH",
+      "required_params": [
+        {"name": "OrganizationId", "type": "integer", "description": "ID of the manufacturing organization (path param)"}
+      ],
+      "optional_params": [
+        {"name": "SchedulingMethod", "type": "string", "description": "Scheduling method: Forward, Backward"},
+        {"name": "AutoCompleteFlag", "type": "boolean", "description": "Whether work orders auto-complete when all operations are done", "default": false},
+        {"name": "AutoReleaseFlag", "type": "boolean", "description": "Whether work orders auto-release after creation", "default": false},
+        {"name": "BackflushMaterialFlag", "type": "boolean", "description": "Whether materials are automatically backflushed", "default": false},
+        {"name": "DefaultCompletionSubinventory", "type": "string", "description": "Default subinventory for completed items"}
+      ],
+      "valid_values": {
+        "SchedulingMethod": ["Forward", "Backward"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "MFG_WORK_DEF_TYPE",
+      "task_name": "Create Work Definition Type",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Work Definition Types",
+      "description": "Defines work definition types that categorize manufacturing routings and BOMs",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/workDefinitionTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TypeCode", "type": "string", "description": "Short code for the work definition type", "max_length": 30},
+        {"name": "TypeName", "type": "string", "description": "Display name of the type", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the work definition type", "max_length": 240},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the type is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "MFG_RESOURCE",
+      "task_name": "Create Resource",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Resources",
+      "description": "Creates manufacturing resources (machines, labor) used in work definitions and scheduling",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/manufacturingResources",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ResourceCode", "type": "string", "description": "Short code for the resource", "max_length": 30},
+        {"name": "ResourceName", "type": "string", "description": "Display name of the resource", "max_length": 80},
+        {"name": "ResourceType", "type": "string", "description": "Type: Machine, Labor, Overhead, Material"},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization the resource belongs to", "max_length": 18},
+        {"name": "UOMCode", "type": "string", "description": "Unit of measure for the resource (e.g., HR for hours)", "max_length": 3}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the resource", "max_length": 240},
+        {"name": "CostRate", "type": "number", "description": "Standard cost rate per UOM"},
+        {"name": "AvailableHoursPerDay", "type": "number", "description": "Available hours per day", "default": 8},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the resource is active", "default": true}
+      ],
+      "valid_values": {
+        "ResourceType": ["Machine", "Labor", "Overhead", "Material"]
+      },
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "MFG_DEPARTMENT",
+      "task_name": "Create Department",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Departments",
+      "description": "Creates manufacturing departments that group resources and define work centers",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/manufacturingDepartments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "DepartmentCode", "type": "string", "description": "Short code for the department", "max_length": 30},
+        {"name": "DepartmentName", "type": "string", "description": "Display name of the department", "max_length": 80},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization the department belongs to", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the department", "max_length": 240},
+        {"name": "LocationCode", "type": "string", "description": "Physical location of the department"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the department is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "MFG_OPERATION_TYPE",
+      "task_name": "Create Operation Type",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Operation Types",
+      "description": "Defines operation types that categorize manufacturing steps within work definitions",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/operationTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OperationTypeCode", "type": "string", "description": "Short code for the operation type", "max_length": 30},
+        {"name": "OperationTypeName", "type": "string", "description": "Display name of the operation type", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the operation type", "max_length": 240},
+        {"name": "CountPointFlag", "type": "boolean", "description": "Whether this operation is a count point", "default": false},
+        {"name": "AutochargeFlag", "type": "boolean", "description": "Whether resource charges are automatic", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "MFG_OVERHEAD",
+      "task_name": "Configure Overhead Rules",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Manufacturing Overheads",
+      "description": "Defines overhead absorption rules for manufacturing cost allocation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/manufacturingOverheads",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OverheadName", "type": "string", "description": "Name of the overhead rule", "max_length": 80},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization for the overhead", "max_length": 18},
+        {"name": "AbsorptionBasis", "type": "string", "description": "Basis: Resource Units, Resource Value, Item Units, Lot"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the overhead", "max_length": 240},
+        {"name": "Rate", "type": "number", "description": "Overhead rate per basis unit"},
+        {"name": "DepartmentCode", "type": "string", "description": "Department this overhead applies to"}
+      ],
+      "valid_values": {
+        "AbsorptionBasis": ["Resource Units", "Resource Value", "Item Units", "Lot"]
+      },
+      "dependencies": ["INV_ORG", "MFG_DEPARTMENT"],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "MFG_PROD_LINE",
+      "task_name": "Create Production Line",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Production Lines",
+      "description": "Creates production lines for repetitive manufacturing with defined rates and schedules",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/productionLines",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LineCode", "type": "string", "description": "Short code for the production line", "max_length": 30},
+        {"name": "LineName", "type": "string", "description": "Display name of the production line", "max_length": 80},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization the line belongs to", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the production line", "max_length": 240},
+        {"name": "MaximumRate", "type": "number", "description": "Maximum production rate per day"},
+        {"name": "MinimumRate", "type": "number", "description": "Minimum production rate per day"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the line is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG", "MFG_DEPARTMENT"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "MFG_AUTO_COMPLETE",
+      "task_name": "Configure Auto-Completion Rules",
+      "fsm_path": "Setup and Maintenance > Manufacturing > Manage Work Order Completion Rules",
+      "description": "Defines rules for automatic work order completion including tolerance and backflush settings",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/workOrderCompletionRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the completion rule", "max_length": 80},
+        {"name": "OrganizationCode", "type": "string", "description": "Organization the rule applies to", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "OverCompletionTolerance", "type": "number", "description": "Over-completion tolerance percentage", "default": 0},
+        {"name": "UnderCompletionTolerance", "type": "number", "description": "Under-completion tolerance percentage", "default": 0},
+        {"name": "AutoBackflushFlag", "type": "boolean", "description": "Whether materials auto-backflush on completion", "default": true},
+        {"name": "AutoCloseFlag", "type": "boolean", "description": "Whether work order auto-closes after completion", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["INV_ORG"],
+      "sequence_order": 45
+    }
+  ]
+}

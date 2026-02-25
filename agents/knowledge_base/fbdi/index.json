@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "modules": {
+    "financials": {
+      "file": "financials.json",
+      "display_name": "ERP Financials",
+      "keywords": ["invoice", "payment", "journal", "GL", "AP", "AR", "ledger", "asset", "fixed asset", "payable", "receivable"]
+    },
+    "scm": {
+      "file": "scm.json",
+      "display_name": "Supply Chain Management",
+      "keywords": ["inventory", "transfer", "item", "order", "sales order", "purchase order", "work order", "manufacturing", "shipping", "product", "cost", "BOM", "lot", "serial", "subinventory", "warehouse"]
+    },
+    "hcm": {
+      "file": "hcm.json",
+      "display_name": "Human Capital Management",
+      "keywords": ["worker", "employee", "person", "hire", "absence", "leave", "goal", "talent", "HR", "human resources"]
+    },
+    "ppm": {
+      "file": "ppm.json",
+      "display_name": "Project Portfolio Management",
+      "keywords": ["project", "expenditure", "grant", "task", "milestone", "budget"]
+    }
+  }
+}

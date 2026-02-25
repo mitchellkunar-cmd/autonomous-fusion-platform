@@ -1,0 +1,183 @@
+{
+  "module": "scm_costing",
+  "display_name": "SCM - Costing",
+  "tasks": [
+    {
+      "task_id": "CST_ORG",
+      "task_name": "Create Cost Organization",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cost Organizations",
+      "description": "Creates a cost organization that defines the costing boundary for inventory valuation and cost accounting",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/costOrganizations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CostOrganizationCode", "type": "string", "description": "Short code for the cost organization", "max_length": 18},
+        {"name": "CostOrganizationName", "type": "string", "description": "Name of the cost organization", "max_length": 240},
+        {"name": "LedgerName", "type": "string", "description": "General ledger for cost accounting", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the cost organization", "max_length": 240},
+        {"name": "CurrencyCode", "type": "string", "description": "Functional currency for costing", "max_length": 15, "default": "USD"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the cost organization is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_LEDGER"],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "CST_BOOK",
+      "task_name": "Create Cost Book",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cost Books",
+      "description": "Creates cost books that track different cost perspectives (e.g., corporate, tax, management reporting)",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/costBooks",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CostBookCode", "type": "string", "description": "Short code for the cost book", "max_length": 15},
+        {"name": "CostBookName", "type": "string", "description": "Name of the cost book", "max_length": 80},
+        {"name": "CostOrganizationCode", "type": "string", "description": "Cost organization this book belongs to", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the cost book", "max_length": 240},
+        {"name": "CostingMethod", "type": "string", "description": "Costing method: Standard, Actual, Average"},
+        {"name": "PrimaryCostBookFlag", "type": "boolean", "description": "Whether this is the primary cost book", "default": false}
+      ],
+      "valid_values": {
+        "CostingMethod": ["Standard", "Actual", "Average"]
+      },
+      "dependencies": ["CST_ORG"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "CST_PROFILE",
+      "task_name": "Create Cost Profile",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cost Profiles",
+      "description": "Creates cost profiles that define how items are costed in a cost organization",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/costProfiles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CostProfileCode", "type": "string", "description": "Short code for the cost profile", "max_length": 30},
+        {"name": "CostProfileName", "type": "string", "description": "Name of the cost profile", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the cost profile", "max_length": 240},
+        {"name": "DefaultCostElement", "type": "string", "description": "Default cost element for the profile"},
+        {"name": "CostingMethod", "type": "string", "description": "Costing method for this profile: Standard, Actual, Average"}
+      ],
+      "valid_values": {
+        "CostingMethod": ["Standard", "Actual", "Average"]
+      },
+      "dependencies": ["CST_ORG"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "CST_ELEMENT",
+      "task_name": "Define Cost Elements",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cost Elements",
+      "description": "Defines cost elements that categorize cost components (material, resource, overhead, outside processing)",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/costElements",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "CostElementCode", "type": "string", "description": "Short code for the cost element", "max_length": 30},
+        {"name": "CostElementName", "type": "string", "description": "Name of the cost element", "max_length": 80},
+        {"name": "CostElementType", "type": "string", "description": "Type: Material, Resource, Overhead, Outside Processing"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the cost element", "max_length": 240},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the cost element is active", "default": true}
+      ],
+      "valid_values": {
+        "CostElementType": ["Material", "Resource", "Overhead", "Outside Processing"]
+      },
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "CST_VALUATION",
+      "task_name": "Configure Valuation Structure",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Valuation Structures",
+      "description": "Sets up valuation structures that define how inventory value is tracked and reported",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/valuationStructures",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ValuationStructureName", "type": "string", "description": "Name of the valuation structure", "max_length": 80},
+        {"name": "CostOrganizationCode", "type": "string", "description": "Cost organization for the structure", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the valuation structure", "max_length": 240},
+        {"name": "ValuationUnitCode", "type": "string", "description": "Valuation unit: Organization, Subinventory, Cost Group"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the structure is active", "default": true}
+      ],
+      "valid_values": {
+        "ValuationUnitCode": ["Organization", "Subinventory", "Cost Group"]
+      },
+      "dependencies": ["CST_ORG"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "CST_OVERHEAD_RATE",
+      "task_name": "Configure Overhead Rate",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Overhead Rates",
+      "description": "Sets overhead absorption rates for manufacturing and non-manufacturing overheads",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/overheadRates",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "OverheadName", "type": "string", "description": "Name of the overhead", "max_length": 80},
+        {"name": "CostOrganizationCode", "type": "string", "description": "Cost organization", "max_length": 18},
+        {"name": "Rate", "type": "number", "description": "Overhead rate amount"}
+      ],
+      "optional_params": [
+        {"name": "RateBasis", "type": "string", "description": "Rate basis: Per Unit, Per Lot, Percent of Resource"},
+        {"name": "CurrencyCode", "type": "string", "description": "Currency for the rate", "max_length": 15, "default": "USD"},
+        {"name": "EffectiveDate", "type": "date", "description": "Date the rate becomes effective"}
+      ],
+      "valid_values": {
+        "RateBasis": ["Per Unit", "Per Lot", "Percent of Resource"]
+      },
+      "dependencies": ["CST_ORG", "CST_ELEMENT"],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "CST_RECEIPT_ACCT",
+      "task_name": "Configure Receipt Accounting Rules",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Receipt Accounting Rules",
+      "description": "Defines how receipt transactions are accounted including accrual and variance accounts",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/receiptAccountingRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RuleName", "type": "string", "description": "Name of the receipt accounting rule", "max_length": 80},
+        {"name": "CostOrganizationCode", "type": "string", "description": "Cost organization", "max_length": 18}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "AccrualAccountSegments", "type": "string", "description": "Account segments for receiving accrual"},
+        {"name": "VarianceAccountSegments", "type": "string", "description": "Account segments for purchase price variance"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the rule is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["CST_ORG"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "CST_ALLOCATION",
+      "task_name": "Configure Cost Allocation Rules",
+      "fsm_path": "Setup and Maintenance > Manufacturing and Supply Chain Materials > Manage Cost Allocation Rules",
+      "description": "Sets up rules for allocating shared costs across cost centers, products, or projects",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/costAllocationRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AllocationRuleName", "type": "string", "description": "Name of the allocation rule", "max_length": 80},
+        {"name": "CostOrganizationCode", "type": "string", "description": "Cost organization", "max_length": 18},
+        {"name": "AllocationBasis", "type": "string", "description": "Basis: Activity Units, Revenue, Direct Cost, Headcount"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the allocation rule", "max_length": 240},
+        {"name": "AllocationPercent", "type": "number", "description": "Fixed allocation percentage if not formula-based"},
+        {"name": "EffectiveDate", "type": "date", "description": "Date the rule becomes effective"}
+      ],
+      "valid_values": {
+        "AllocationBasis": ["Activity Units", "Revenue", "Direct Cost", "Headcount"]
+      },
+      "dependencies": ["CST_ORG"],
+      "sequence_order": 45
+    }
+  ]
+}

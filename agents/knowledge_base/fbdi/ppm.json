@@ -1,0 +1,86 @@
+{
+  "module": "ppm",
+  "display_name": "Project Portfolio Management",
+  "templates": [
+    {
+      "template_id": "PjfProjectInterface",
+      "display_name": "Project Import",
+      "description": "Import project definitions including project details, dates, organizational assignments, and financial plans",
+      "interface_table": "PJF_PROJECTS_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "PjfProjectInterface",
+          "description": "Project records",
+          "columns": [
+            {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Project number (auto-generated if blank)"},
+            {"name": "ProjectName", "display_name": "Project Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Descriptive name of the project"},
+            {"name": "ProjectDescription", "display_name": "Project Description", "data_type": "VARCHAR", "max_length": 2000, "required": false, "description": "Detailed project description"},
+            {"name": "ProjectType", "display_name": "Project Type", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Project type classification (e.g., Capital, Indirect, Contract)"},
+            {"name": "ProjectStatus", "display_name": "Project Status", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Initial project status (Submitted, Active)"},
+            {"name": "ProjectManagerName", "display_name": "Project Manager Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Full name of the project manager"},
+            {"name": "ProjectManagerEmail", "display_name": "Project Manager Email", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Email address of the project manager"},
+            {"name": "StartDate", "display_name": "Start Date", "data_type": "DATE", "required": true, "description": "Project start date"},
+            {"name": "CompletionDate", "display_name": "Completion Date", "data_type": "DATE", "required": false, "description": "Planned project completion date"},
+            {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Business unit owning the project"},
+            {"name": "LegalEntityName", "display_name": "Legal Entity Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Legal entity for the project"},
+            {"name": "ProjectCurrencyCode", "display_name": "Project Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "ISO currency code for the project"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        },
+        {
+          "sheet_name": "PjfProjectTaskInterface",
+          "description": "Project tasks",
+          "columns": [
+            {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Must match header project number"},
+            {"name": "TaskNumber", "display_name": "Task Number", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Task number within the project"},
+            {"name": "TaskName", "display_name": "Task Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Descriptive name of the task"},
+            {"name": "StartDate", "display_name": "Start Date", "data_type": "DATE", "required": false, "description": "Task start date"},
+            {"name": "CompletionDate", "display_name": "Completion Date", "data_type": "DATE", "required": false, "description": "Task planned completion date"},
+            {"name": "ParentTaskNumber", "display_name": "Parent Task Number", "data_type": "VARCHAR", "max_length": 25, "required": false, "description": "Parent task number for task hierarchy"},
+            {"name": "TaskManagerName", "display_name": "Task Manager Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Task manager full name"},
+            {"name": "ChargeableFlag", "display_name": "Chargeable Flag", "data_type": "VARCHAR", "max_length": 1, "required": false, "description": "Y if expenditures can be charged to this task"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": ["PjfExpenditureInterface"],
+      "common_defaults": {
+        "ProjectStatus": "Submitted",
+        "ProjectCurrencyCode": "USD",
+        "ChargeableFlag": "Y"
+      }
+    },
+    {
+      "template_id": "PjfExpenditureInterface",
+      "display_name": "Expenditure Import",
+      "description": "Import project expenditure items including labor, material, and miscellaneous costs charged against projects and tasks",
+      "interface_table": "PJF_EXPENDITURES_INTERFACE",
+      "sheets": [
+        {
+          "sheet_name": "PjfExpenditureInterface",
+          "description": "Expenditure item records",
+          "columns": [
+            {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Project number to charge the expenditure"},
+            {"name": "TaskNumber", "display_name": "Task Number", "data_type": "VARCHAR", "max_length": 25, "required": true, "description": "Task number within the project"},
+            {"name": "ExpenditureType", "display_name": "Expenditure Type", "data_type": "VARCHAR", "max_length": 30, "required": true, "description": "Expenditure type (e.g., Labor, Materials, Travel, Subcontract)"},
+            {"name": "ExpenditureDate", "display_name": "Expenditure Date", "data_type": "DATE", "required": true, "description": "Date the expenditure was incurred"},
+            {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "Person number for labor charges"},
+            {"name": "PersonName", "display_name": "Person Name", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Person name for reference"},
+            {"name": "Quantity", "display_name": "Quantity", "data_type": "NUMBER", "required": true, "description": "Hours (for labor) or units (for materials)"},
+            {"name": "UnitOfMeasure", "display_name": "Unit of Measure", "data_type": "VARCHAR", "max_length": 30, "required": false, "description": "UOM for the expenditure (Hours, Each, etc.)"},
+            {"name": "Amount", "display_name": "Amount", "data_type": "NUMBER", "required": false, "description": "Total monetary amount (if not derived from rate x quantity)"},
+            {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "max_length": 15, "required": false, "description": "ISO currency code for the amount"},
+            {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "max_length": 240, "required": true, "description": "Expenditure business unit"},
+            {"name": "ExpenditureComment", "display_name": "Expenditure Comment", "data_type": "VARCHAR", "max_length": 240, "required": false, "description": "Comment or description for the expenditure"}
+          ],
+          "control_columns": ["IMPORT_STATUS"]
+        }
+      ],
+      "related_templates": ["PjfProjectInterface"],
+      "common_defaults": {
+        "CurrencyCode": "USD",
+        "UnitOfMeasure": "Hours"
+      }
+    }
+  ]
+}
