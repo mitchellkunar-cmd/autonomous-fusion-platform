@@ -2,14 +2,18 @@
 
 A four-layer platform that enables enterprises to safely use AI-powered tools for Oracle Fusion Cloud development, testing, and operations.
 
+> **Status:** This is a reference implementation built in February 2026, not an actively developed product. It shows how to put a policy-enforcing gateway between enterprise users and an AI model, and how agents sit behind it.
+
 ## Architecture
 
 | Layer | Purpose | Status |
 |-------|---------|--------|
-| Layer 1 — Secure AI Gateway | Data security, sanitization, audit logging, policy enforcement | **In Progress (MVP)** |
-| Layer 2 — Autonomous Implementors | AI agents that build and configure Oracle Fusion | Planned |
-| Layer 3 — Autonomous Testers | AI agents that validate configurations and run tests | Planned |
-| Layer 4 — Autonomous Users | AI agents that operate within Fusion as end users | Planned |
+| Layer 1 — Secure AI Gateway | Data security, sanitization, audit logging, policy enforcement | **Built and tested**: Go gateway, OPA policies, audit log, dashboard |
+| Layer 2 — Autonomous Implementors | AI agents that build and configure Oracle Fusion | Prototype agents for FBDI data loads, setup and OTBI reports |
+| Layer 3 — Autonomous Testers | AI agents that validate configurations and run tests | Prototype test agent |
+| Layer 4 — Autonomous Users | AI agents that operate within Fusion as end users | Architecture only |
+
+About 500 automated tests: 161 Go (gateway), 311 Python (agents and API) and 29 OPA policy tests. Infrastructure is defined in Terraform for Oracle Cloud Infrastructure.
 
 Every AI interaction across every layer routes through the Secure AI Gateway.
 
