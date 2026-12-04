@@ -469,6 +469,200 @@
       ],
       "related_subject_areas": [],
       "display_name": "FA Assets - Additions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinGlJournalAM",
+      "description": "General Ledger journal entries including batch details, line amounts, accounts, and posting status.",
+      "columns": [
+        {"name": "JournalBatchName", "display_name": "Journal Batch Name", "data_type": "VARCHAR", "description": "Name of the journal batch.", "folder": "Journal"},
+        {"name": "JournalName", "display_name": "Journal Name", "data_type": "VARCHAR", "description": "Name of the journal within the batch.", "folder": "Journal"},
+        {"name": "JournalHeaderId", "display_name": "Journal Header ID", "data_type": "NUMBER", "description": "Unique identifier for the journal header.", "folder": "Journal"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Accounting period of the journal entry.", "folder": "Period"},
+        {"name": "AccountingDate", "display_name": "Accounting Date", "data_type": "DATE", "description": "Accounting date for the journal line.", "folder": "Period"},
+        {"name": "JournalCategoryName", "display_name": "Journal Category", "data_type": "VARCHAR", "description": "Category of the journal (e.g., Adjustment, Accrual).", "folder": "Journal"},
+        {"name": "JournalSourceName", "display_name": "Journal Source", "data_type": "VARCHAR", "description": "Source module of the journal (e.g., Manual, Payables, Receivables).", "folder": "Journal"},
+        {"name": "LedgerName", "display_name": "Ledger Name", "data_type": "VARCHAR", "description": "Name of the GL ledger.", "folder": "Ledger"},
+        {"name": "AccountCombination", "display_name": "Account Combination", "data_type": "VARCHAR", "description": "Full account combination string.", "folder": "Account"},
+        {"name": "EnteredDr", "display_name": "Entered Debit", "data_type": "NUMBER", "description": "Entered debit amount in transaction currency.", "folder": "Amounts"},
+        {"name": "EnteredCr", "display_name": "Entered Credit", "data_type": "NUMBER", "description": "Entered credit amount in transaction currency.", "folder": "Amounts"},
+        {"name": "AccountedDr", "display_name": "Accounted Debit", "data_type": "NUMBER", "description": "Debit amount in ledger functional currency.", "folder": "Amounts"},
+        {"name": "AccountedCr", "display_name": "Accounted Credit", "data_type": "NUMBER", "description": "Credit amount in ledger functional currency.", "folder": "Amounts"},
+        {"name": "StatusCode", "display_name": "Status", "data_type": "VARCHAR", "description": "Journal status: Posted, Unposted, Error.", "folder": "Journal"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "LedgerName", "operator": "=", "typical_values": []},
+        {"column": "StatusCode", "operator": "=", "typical_values": ["Posted"]},
+        {"column": "AccountingDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinGlBalanceAM"
+      ],
+      "display_name": "GL Journals"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinApTrialBalanceAM",
+      "description": "Accounts Payable trial balance showing supplier balances by aging bucket and business unit.",
+      "columns": [
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Name of the supplier.", "folder": "Supplier"},
+        {"name": "VendorNumber", "display_name": "Vendor Number", "data_type": "VARCHAR", "description": "Supplier number.", "folder": "Supplier"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit owning the payable.", "folder": "Organization"},
+        {"name": "InvoiceCurrencyCode", "display_name": "Invoice Currency", "data_type": "VARCHAR", "description": "Currency of the invoice.", "folder": "Amounts"},
+        {"name": "TotalInvoiceAmount", "display_name": "Total Invoice Amount", "data_type": "NUMBER", "description": "Total invoice amount.", "folder": "Amounts"},
+        {"name": "AmountRemaining", "display_name": "Amount Remaining", "data_type": "NUMBER", "description": "Outstanding balance remaining.", "folder": "Amounts"},
+        {"name": "CurrentBucket", "display_name": "Current", "data_type": "NUMBER", "description": "Amount in the current aging bucket.", "folder": "Aging"},
+        {"name": "Bucket1", "display_name": "1-30 Days", "data_type": "NUMBER", "description": "Amount past due 1-30 days.", "folder": "Aging"},
+        {"name": "Bucket2", "display_name": "31-60 Days", "data_type": "NUMBER", "description": "Amount past due 31-60 days.", "folder": "Aging"},
+        {"name": "Bucket3", "display_name": "61-90 Days", "data_type": "NUMBER", "description": "Amount past due 61-90 days.", "folder": "Aging"},
+        {"name": "Bucket4", "display_name": "Over 90 Days", "data_type": "NUMBER", "description": "Amount past due over 90 days.", "folder": "Aging"}
+      ],
+      "common_filters": [
+        {"column": "BusinessUnitName", "operator": "=", "typical_values": []},
+        {"column": "AmountRemaining", "operator": ">", "typical_values": ["0"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApPaymentAM"
+      ],
+      "display_name": "AP Trial Balance"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinApPrepaymentAM",
+      "description": "Accounts Payable prepayment transactions including application status and remaining amounts.",
+      "columns": [
+        {"name": "InvoiceNumber", "display_name": "Invoice Number", "data_type": "VARCHAR", "description": "Prepayment invoice number.", "folder": "Prepayment"},
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier name.", "folder": "Supplier"},
+        {"name": "PrepaymentAmount", "display_name": "Prepayment Amount", "data_type": "NUMBER", "description": "Total prepayment amount.", "folder": "Amounts"},
+        {"name": "AppliedAmount", "display_name": "Applied Amount", "data_type": "NUMBER", "description": "Amount applied to standard invoices.", "folder": "Amounts"},
+        {"name": "RemainingAmount", "display_name": "Remaining Amount", "data_type": "NUMBER", "description": "Unapplied prepayment balance.", "folder": "Amounts"},
+        {"name": "InvoiceDate", "display_name": "Invoice Date", "data_type": "DATE", "description": "Date of the prepayment.", "folder": "Dates"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit owning the prepayment.", "folder": "Organization"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Prepayment currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "RemainingAmount", "operator": ">", "typical_values": ["0"]},
+        {"column": "InvoiceDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM"
+      ],
+      "display_name": "AP Prepayments"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinArReceiptAM",
+      "description": "Accounts Receivable receipt transactions including application status, payment method, and bank details.",
+      "columns": [
+        {"name": "ReceiptNumber", "display_name": "Receipt Number", "data_type": "VARCHAR", "description": "Receipt reference number.", "folder": "Receipt"},
+        {"name": "ReceiptAmount", "display_name": "Receipt Amount", "data_type": "NUMBER", "description": "Total receipt amount.", "folder": "Amounts"},
+        {"name": "ReceiptDate", "display_name": "Receipt Date", "data_type": "DATE", "description": "Date of the receipt.", "folder": "Dates"},
+        {"name": "ReceiptMethodName", "display_name": "Receipt Method", "data_type": "VARCHAR", "description": "Method used for the receipt.", "folder": "Receipt"},
+        {"name": "StatusCode", "display_name": "Status", "data_type": "VARCHAR", "description": "Receipt status: Applied, Unapplied, Reversed.", "folder": "Receipt"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Customer who made the payment.", "folder": "Customer"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Receipt currency.", "folder": "Amounts"},
+        {"name": "UnappliedAmount", "display_name": "Unapplied Amount", "data_type": "NUMBER", "description": "Portion of receipt not yet applied.", "folder": "Amounts"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit for the receipt.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "ReceiptDate", "operator": "BETWEEN", "typical_values": []},
+        {"column": "StatusCode", "operator": "=", "typical_values": ["Unapplied"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinArTransactionAM"
+      ],
+      "display_name": "AR Receipts"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinArPaymentScheduleAM",
+      "description": "Accounts Receivable payment schedules showing due dates, amounts due, and aging for customer invoices.",
+      "columns": [
+        {"name": "TransactionNumber", "display_name": "Transaction Number", "data_type": "VARCHAR", "description": "AR transaction number.", "folder": "Transaction"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Customer name.", "folder": "Customer"},
+        {"name": "DueDate", "display_name": "Due Date", "data_type": "DATE", "description": "Payment due date.", "folder": "Dates"},
+        {"name": "AmountDue", "display_name": "Amount Due", "data_type": "NUMBER", "description": "Amount due on the installment.", "folder": "Amounts"},
+        {"name": "AmountDueRemaining", "display_name": "Amount Due Remaining", "data_type": "NUMBER", "description": "Outstanding balance on the installment.", "folder": "Amounts"},
+        {"name": "PaymentTermsName", "display_name": "Payment Terms", "data_type": "VARCHAR", "description": "Payment terms applied to the invoice.", "folder": "Transaction"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit.", "folder": "Organization"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Transaction currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "AmountDueRemaining", "operator": ">", "typical_values": ["0"]},
+        {"column": "DueDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinArTransactionAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.FinArReceiptAM"
+      ],
+      "display_name": "AR Payment Schedules"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinCmBankStatementAM",
+      "description": "Cash Management bank statement lines including reconciliation status and transaction details.",
+      "columns": [
+        {"name": "StatementNumber", "display_name": "Statement Number", "data_type": "VARCHAR", "description": "Bank statement number.", "folder": "Statement"},
+        {"name": "StatementDate", "display_name": "Statement Date", "data_type": "DATE", "description": "Date of the bank statement.", "folder": "Dates"},
+        {"name": "BankAccountName", "display_name": "Bank Account Name", "data_type": "VARCHAR", "description": "Internal bank account name.", "folder": "Bank"},
+        {"name": "LineAmount", "display_name": "Line Amount", "data_type": "NUMBER", "description": "Amount of the statement line.", "folder": "Amounts"},
+        {"name": "TransactionType", "display_name": "Transaction Type", "data_type": "VARCHAR", "description": "Type: Payment, Receipt, Miscellaneous.", "folder": "Statement"},
+        {"name": "ReconciliationStatus", "display_name": "Reconciliation Status", "data_type": "VARCHAR", "description": "Status: Reconciled, Unreconciled, External.", "folder": "Statement"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Currency of the statement line.", "folder": "Amounts"},
+        {"name": "OpeningBalance", "display_name": "Opening Balance", "data_type": "NUMBER", "description": "Opening balance of the statement.", "folder": "Amounts"},
+        {"name": "ClosingBalance", "display_name": "Closing Balance", "data_type": "NUMBER", "description": "Closing balance of the statement.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "ReconciliationStatus", "operator": "=", "typical_values": ["Unreconciled"]},
+        {"column": "StatementDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApPaymentAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.FinArReceiptAM"
+      ],
+      "display_name": "Cash Mgmt - Bank Statements"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinExpenseTransactionAM",
+      "description": "Employee expense report transactions including expense type, amounts, and approval status.",
+      "columns": [
+        {"name": "ExpenseReportNumber", "display_name": "Expense Report Number", "data_type": "VARCHAR", "description": "Expense report number.", "folder": "Expense"},
+        {"name": "PersonName", "display_name": "Person Name", "data_type": "VARCHAR", "description": "Name of the person who submitted the expense.", "folder": "Person"},
+        {"name": "ExpenseType", "display_name": "Expense Type", "data_type": "VARCHAR", "description": "Type of expense (e.g., Travel, Meals, Lodging).", "folder": "Expense"},
+        {"name": "ReceiptAmount", "display_name": "Receipt Amount", "data_type": "NUMBER", "description": "Amount from the receipt.", "folder": "Amounts"},
+        {"name": "ReimbursableAmount", "display_name": "Reimbursable Amount", "data_type": "NUMBER", "description": "Amount eligible for reimbursement.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Currency of the expense.", "folder": "Amounts"},
+        {"name": "ExpenseDate", "display_name": "Expense Date", "data_type": "DATE", "description": "Date the expense was incurred.", "folder": "Dates"},
+        {"name": "ApprovalStatus", "display_name": "Approval Status", "data_type": "VARCHAR", "description": "Approval status: Approved, Pending, Rejected.", "folder": "Expense"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit for the expense.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "ApprovalStatus", "operator": "=", "typical_values": ["Pending"]},
+        {"column": "ExpenseDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM"
+      ],
+      "display_name": "Expense Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.FinBcBalanceAM",
+      "description": "Budgetary Control balances showing budget, encumbrance, and actual amounts by account and period.",
+      "columns": [
+        {"name": "LedgerName", "display_name": "Ledger Name", "data_type": "VARCHAR", "description": "Name of the control budget ledger.", "folder": "Ledger"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Budget period name.", "folder": "Period"},
+        {"name": "AccountCombination", "display_name": "Account Combination", "data_type": "VARCHAR", "description": "Account combination for the budget.", "folder": "Account"},
+        {"name": "BudgetAmount", "display_name": "Budget Amount", "data_type": "NUMBER", "description": "Original budget amount.", "folder": "Amounts"},
+        {"name": "EncumbranceAmount", "display_name": "Encumbrance Amount", "data_type": "NUMBER", "description": "Committed/encumbered amount.", "folder": "Amounts"},
+        {"name": "ActualAmount", "display_name": "Actual Amount", "data_type": "NUMBER", "description": "Actual expenditure amount.", "folder": "Amounts"},
+        {"name": "AvailableBudget", "display_name": "Available Budget", "data_type": "NUMBER", "description": "Remaining budget (Budget - Encumbrance - Actual).", "folder": "Amounts"},
+        {"name": "FundsStatus", "display_name": "Funds Status", "data_type": "VARCHAR", "description": "Funds check status: Available, Warning, Overdrawn.", "folder": "Budget"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Budget currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "FundsStatus", "operator": "=", "typical_values": ["Overdrawn"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.FinGlBalanceAM"
+      ],
+      "display_name": "Budgetary Control Balances"
     }
   ]
 }

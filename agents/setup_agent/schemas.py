@@ -115,7 +115,7 @@ class ImplementationPlan(BaseModel):
     total_api_calls: int
     estimated_modules: list[str]
     warnings: list[str] = []
-    dry_run: bool = True
+    dry_run: bool = False
 
 
 # ---------------------------------------------------------------------------

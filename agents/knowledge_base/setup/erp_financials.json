@@ -351,6 +351,145 @@
       "valid_values": {},
       "dependencies": ["FIN_TAX_CONFIG"],
       "sequence_order": 90
+    },
+    {
+      "task_id": "FIN_JOURNAL",
+      "task_name": "Manage Journals",
+      "fsm_path": "General Accounting > Journals > Create Journal",
+      "description": "Creates manual GL journal entries for posting to the general ledger",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/journals",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LedgerName", "type": "string", "description": "Name of the ledger to post the journal to", "max_length": 30},
+        {"name": "JournalBatchName", "type": "string", "description": "Name of the journal batch", "max_length": 100},
+        {"name": "JournalName", "type": "string", "description": "Name of the journal within the batch", "max_length": 100},
+        {"name": "AccountingPeriodName", "type": "string", "description": "Accounting period for the journal", "max_length": 15},
+        {"name": "JournalCategoryName", "type": "string", "description": "Journal category (e.g., Adjustment, Accrual)", "max_length": 25}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the journal entry", "max_length": 240},
+        {"name": "JournalSourceName", "type": "string", "description": "Source of the journal (e.g., Manual, Spreadsheet)"},
+        {"name": "CurrencyCode", "type": "string", "description": "Currency for the journal", "max_length": 15},
+        {"name": "AccountingDate", "type": "date", "description": "Accounting date for the journal"},
+        {"name": "PostFlag", "type": "boolean", "description": "Whether to auto-post after creation", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_LEDGER"],
+      "sequence_order": 95
+    },
+    {
+      "task_id": "FIN_BANK_ACCT",
+      "task_name": "Manage Bank Accounts",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Bank Accounts",
+      "description": "Creates internal bank accounts used for cash management, payments, and receipts",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/cashBankAccounts",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "BankAccountName", "type": "string", "description": "Name of the bank account", "max_length": 80},
+        {"name": "BankAccountNumber", "type": "string", "description": "Bank account number", "max_length": 30},
+        {"name": "BankName", "type": "string", "description": "Name of the bank", "max_length": 240},
+        {"name": "CurrencyCode", "type": "string", "description": "Primary currency of the bank account", "max_length": 15},
+        {"name": "LegalEntityName", "type": "string", "description": "Legal entity owning the bank account", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the bank account", "max_length": 240},
+        {"name": "BranchName", "type": "string", "description": "Bank branch name", "max_length": 240},
+        {"name": "AccountType", "type": "string", "description": "Type of bank account"},
+        {"name": "CashAccountSegment", "type": "string", "description": "GL cash account for the bank account"},
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the bank account is active", "default": true}
+      ],
+      "valid_values": {
+        "AccountType": ["Checking", "Savings", "Investment"]
+      },
+      "dependencies": [],
+      "sequence_order": 100
+    },
+    {
+      "task_id": "FIN_PAY_DOC",
+      "task_name": "Manage Payment Documents",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Payment Documents",
+      "description": "Creates payment document definitions (check stock, EFT formats) linked to bank accounts",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/paymentDocuments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PaymentDocumentName", "type": "string", "description": "Name of the payment document", "max_length": 80},
+        {"name": "BankAccountName", "type": "string", "description": "Bank account this document is linked to", "max_length": 80},
+        {"name": "FormatCode", "type": "string", "description": "Payment format code (e.g., CHECK, EFT_NACHA)"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the payment document", "max_length": 240},
+        {"name": "FirstAvailableNumber", "type": "integer", "description": "First available document number"},
+        {"name": "LastAvailableNumber", "type": "integer", "description": "Last available document number"},
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the document is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["FIN_BANK_ACCT"],
+      "sequence_order": 105
+    },
+    {
+      "task_id": "FIN_RCPT_METHOD",
+      "task_name": "Manage Receipt Methods",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Receivables Receipt Methods",
+      "description": "Creates receipt method definitions for AR cash application and reconciliation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/receivablesReceiptMethods",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ReceiptMethodName", "type": "string", "description": "Name of the receipt method", "max_length": 30},
+        {"name": "ReceiptClassCode", "type": "string", "description": "Receipt class: Manual, Automatic, Lockbox"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the receipt method", "max_length": 240},
+        {"name": "BankAccountName", "type": "string", "description": "Bank account for deposits"},
+        {"name": "PaymentMethodCode", "type": "string", "description": "Associated payment method"},
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the method is active", "default": true}
+      ],
+      "valid_values": {
+        "ReceiptClassCode": ["Manual", "Automatic", "Lockbox"]
+      },
+      "dependencies": ["FIN_BANK_ACCT"],
+      "sequence_order": 110
+    },
+    {
+      "task_id": "FIN_COLL_AGENT",
+      "task_name": "Manage Collection Agents",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Collections Agents",
+      "description": "Creates collections agent assignments for AR dunning and collections workflow",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/collectionsAgents",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AgentName", "type": "string", "description": "Name of the collections agent", "max_length": 240},
+        {"name": "ResourceId", "type": "integer", "description": "Resource ID of the agent (person or team)"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the agent assignment", "max_length": 240},
+        {"name": "StartDate", "type": "date", "description": "Start date of the agent assignment"},
+        {"name": "EndDate", "type": "date", "description": "End date of the agent assignment"},
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the agent is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 115
+    },
+    {
+      "task_id": "FIN_PERIOD",
+      "task_name": "Manage Accounting Periods",
+      "fsm_path": "General Accounting > Period Close > Open and Close Periods",
+      "description": "Opens or closes accounting periods for a ledger controlling when transactions can be posted",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/accountingPeriods",
+      "http_method": "PATCH",
+      "required_params": [
+        {"name": "LedgerName", "type": "string", "description": "Name of the ledger", "max_length": 30},
+        {"name": "PeriodName", "type": "string", "description": "Name of the accounting period (e.g., JAN-26)", "max_length": 15},
+        {"name": "PeriodStatus", "type": "string", "description": "Target period status: Open, Closed, Future Entry, Permanently Closed"}
+      ],
+      "optional_params": [
+        {"name": "ApplicationName", "type": "string", "description": "Application to open/close the period for (e.g., General Ledger, Payables, Receivables)"}
+      ],
+      "valid_values": {
+        "PeriodStatus": ["Open", "Closed", "Future Entry", "Permanently Closed"]
+      },
+      "dependencies": ["FIN_LEDGER", "FIN_CALENDAR"],
+      "sequence_order": 120
     }
   ]
 }

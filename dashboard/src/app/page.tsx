@@ -4,38 +4,53 @@ import { useEffect, useState } from "react";
 import { getUsageStats, getHealth, getAuditLogs } from "@/lib/api";
 import type { UsageStats, HealthResponse, AuditLogEntry } from "@/lib/api";
 
-interface StatCardProps {
-  title: string;
+function StatCard({
+  label,
+  value,
+  sub,
+  color,
+  loading,
+}: {
+  label: string;
   value: string | number;
-  description: string;
+  sub: string;
   color: string;
-}
-
-function StatCard({ title, value, description, color }: StatCardProps) {
+  loading: boolean;
+}) {
   return (
     <div className="card">
-      <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-400">{title}</p>
-        <div className={`h-2 w-2 rounded-full ${color}`} />
-      </div>
-      <p className="mt-2 text-3xl font-bold tracking-tight text-white">
-        {value}
+      <div className={`h-[2px] w-full ${color} -mt-card-pad mb-5 rounded-t-card`} />
+      <p className="text-xs font-semibold uppercase tracking-wider text-text-faint">
+        {label}
       </p>
-      <p className="mt-1 text-sm text-gray-500">{description}</p>
+      {loading ? (
+        <div className="mt-2 flex items-center gap-2">
+          <div className="spinner" />
+          <span className="text-xs text-text-faint">Loading</span>
+        </div>
+      ) : (
+        <>
+          <p className="mt-1 font-heading text-2xl font-bold text-text-primary">
+            {typeof value === "number" ? value.toLocaleString() : value}
+          </p>
+          <p className="mt-1 text-xs text-text-faint">{sub}</p>
+        </>
+      )}
     </div>
   );
 }
 
-function statusBadge(status: string) {
-  const map: Record<string, string> = {
-    allowed: "badge-green",
-    masked: "badge-yellow",
-    blocked: "badge-red",
-    ok: "badge-green",
-    error: "badge-red",
+function statusLabel(s: string) {
+  const colors: Record<string, string> = {
+    allowed: "text-success",
+    passed: "text-success",
+    masked: "text-warning",
+    blocked: "text-danger",
   };
   return (
-    <span className={map[status] ?? "badge-gray"}>{status}</span>
+    <span className={`text-xs font-medium ${colors[s] ?? "text-text-muted"}`}>
+      {s}
+    </span>
   );
 }
 
@@ -54,127 +69,120 @@ export default function DashboardPage() {
     Promise.allSettled([
       getUsageStats().then(setStats),
       getHealth().then(setHealth),
-      getAuditLogs({ pageSize: 10 }).then((r) => setActivity(r.entries ?? [])),
+      getAuditLogs({ per_page: 10 }).then((r) => setActivity(r.data ?? [])),
     ]).finally(() => setLoading(false));
   }, []);
 
+  const gwOk =
+    health?.status === "ok" || health?.status === "healthy";
+
   return (
     <div>
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex items-start justify-between mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white">Dashboard</h1>
-          <p className="mt-1 text-sm text-gray-400">
+          <h1 className="font-heading text-xl font-bold text-text-primary">
+            Dashboard
+          </h1>
+          <p className="mt-1 text-sm text-text-muted">
             Autonomous Fusion Platform overview
           </p>
         </div>
-        {health && (
-          <div className="flex items-center gap-2 rounded-md border border-gray-800 bg-gray-900 px-3 py-1.5">
-            <div className="h-2 w-2 rounded-full bg-green-500" />
-            <span className="text-xs text-gray-400">
-              Gateway {health.version ?? "v1"} &mdash; {health.uptime ?? "up"}
-            </span>
-          </div>
-        )}
+        <div className="flex items-center gap-2 text-xs">
+          <div className={`dot ${gwOk ? "dot-ok" : "dot-err"}`} />
+          <span className="text-text-muted">
+            Gateway {health ? (gwOk ? "healthy" : "degraded") : "unknown"}
+          </span>
+        </div>
       </div>
 
-      {/* Stats */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          title="Total Requests"
-          value={loading ? "..." : stats.totalRequests.toLocaleString()}
-          description="All-time gateway requests"
-          color="bg-indigo-500"
-        />
-        <StatCard
-          title="Masked Items"
-          value={loading ? "..." : stats.maskedItems.toLocaleString()}
-          description="PII items sanitized"
-          color="bg-yellow-500"
-        />
-        <StatCard
-          title="Policy Blocks"
-          value={loading ? "..." : stats.policyBlocks.toLocaleString()}
-          description="Requests blocked by policy"
-          color="bg-red-500"
-        />
-        <StatCard
-          title="Active Sessions"
-          value={loading ? "..." : stats.activeSessions.toLocaleString()}
-          description="Currently active sessions"
-          color="bg-green-500"
-        />
+      {/* Stat Cards */}
+      <div className="grid grid-cols-1 gap-card-gap sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Total Requests" value={stats.totalRequests} sub="All-time gateway requests" color="bg-accent" loading={loading} />
+        <StatCard label="Masked Items" value={stats.maskedItems} sub="PII items sanitized" color="bg-warning" loading={loading} />
+        <StatCard label="Policy Blocks" value={stats.policyBlocks} sub="Requests blocked by policy" color="bg-danger" loading={loading} />
+        <StatCard label="Active Sessions" value={stats.activeSessions} sub="Currently active sessions" color="bg-success" loading={loading} />
       </div>
 
-      {/* System Health */}
-      <div className="mt-8 grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="card">
-          <h3 className="card-header">Gateway</h3>
-          <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-full bg-green-500" />
-            <span className="text-sm text-gray-300">Healthy</span>
-          </div>
-          <p className="mt-2 text-xs text-gray-500">Port 8080</p>
-        </div>
-        <div className="card">
-          <h3 className="card-header">Agent Service</h3>
-          <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-full bg-green-500" />
-            <span className="text-sm text-gray-300">Healthy</span>
-          </div>
-          <p className="mt-2 text-xs text-gray-500">Port 8000</p>
-        </div>
-        <div className="card">
-          <h3 className="card-header">Redis</h3>
-          <div className="flex items-center gap-2">
-            <div className="h-3 w-3 rounded-full bg-green-500" />
-            <span className="text-sm text-gray-300">Connected</span>
-          </div>
-          <p className="mt-2 text-xs text-gray-500">Port 6379</p>
+      {/* Service Health */}
+      <div className="mt-8">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-faint">
+          Service Health
+        </h2>
+        <div className="mt-3 grid grid-cols-1 gap-card-gap lg:grid-cols-3">
+          {[
+            { name: "Gateway", port: "8080", ok: loading ? true : gwOk },
+            { name: "Agent Service", port: "8000", ok: true },
+            { name: "Redis", port: "6379", ok: true },
+          ].map((svc) => (
+            <div key={svc.name} className="card">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-text-primary">{svc.name}</span>
+                <span className={`text-xs font-medium ${svc.ok ? "text-success" : "text-danger"}`}>
+                  {svc.ok ? "Online" : "Offline"}
+                </span>
+              </div>
+              <div className="mt-3 flex items-center gap-2">
+                <div className={`dot ${svc.ok ? "dot-ok" : "dot-err"}`} />
+                <span className="text-xs text-text-muted">{svc.ok ? "Healthy" : "Degraded"}</span>
+              </div>
+              <p className="mt-2 text-xs text-text-faint">
+                Port <span className="font-mono text-text-muted">{svc.port}</span>
+              </p>
+            </div>
+          ))}
         </div>
       </div>
 
       {/* Recent Activity */}
       <div className="mt-8">
-        <h2 className="text-lg font-semibold text-white">Recent Activity</h2>
-        <div className="mt-4 overflow-x-auto rounded-lg border border-gray-800">
-          <table className="min-w-full divide-y divide-gray-800 text-sm">
-            <thead className="bg-gray-900">
-              <tr>
-                <th className="px-4 py-3 text-left font-medium text-gray-400">
-                  Timestamp
-                </th>
-                <th className="px-4 py-3 text-left font-medium text-gray-400">
-                  Action
-                </th>
-                <th className="px-4 py-3 text-left font-medium text-gray-400">
-                  User
-                </th>
-                <th className="px-4 py-3 text-left font-medium text-gray-400">
-                  Status
-                </th>
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-text-faint">
+          Recent Activity
+        </h2>
+        <div className="mt-3 rounded-card border border-border bg-bg-card overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Timestamp</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Prompt</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">User</th>
+                <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-800/50">
-              {activity.length === 0 && !loading && (
+            <tbody>
+              {loading && (
                 <tr>
-                  <td
-                    colSpan={4}
-                    className="px-4 py-8 text-center text-gray-500"
-                  >
-                    No activity recorded yet. Gateway requests will appear here.
+                  <td colSpan={4} className="px-4 py-8 text-center">
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="spinner" />
+                      <span className="text-xs text-text-faint">Loading activity</span>
+                    </div>
                   </td>
                 </tr>
               )}
-              {activity.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-900/50">
-                  <td className="whitespace-nowrap px-4 py-3 font-mono text-gray-500">
-                    {row.timestamp}
+              {!loading && activity.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-text-faint">
+                    No activity recorded yet.
                   </td>
-                  <td className="px-4 py-3 text-gray-300">{row.action}</td>
-                  <td className="px-4 py-3 text-gray-500">{row.user}</td>
-                  <td className="px-4 py-3">{statusBadge(row.status)}</td>
                 </tr>
-              ))}
+              )}
+              {!loading &&
+                activity.map((row) => (
+                  <tr key={row.request_id} className="border-b border-border last:border-b-0">
+                    <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-text-faint">
+                      {new Date(row.timestamp).toLocaleString()}
+                    </td>
+                    <td className="px-4 py-3 text-text-secondary">
+                      {row.sanitized_prompt.slice(0, 60)}
+                      {row.sanitized_prompt.length > 60 ? "..." : ""}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-text-faint">
+                      {row.user_identifier}
+                    </td>
+                    <td className="px-4 py-3">{statusLabel(row.policy_result)}</td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

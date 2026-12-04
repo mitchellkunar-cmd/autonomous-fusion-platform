@@ -131,6 +131,32 @@ resource "oci_core_security_list" "public" {
     }
   }
 
+  # Allow inbound Kubernetes API (OKE public endpoint)
+  ingress_security_rules {
+    protocol    = "6"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    description = "Allow inbound Kubernetes API access"
+
+    tcp_options {
+      min = 6443
+      max = 6443
+    }
+  }
+
+  # Allow OKE control plane communication
+  ingress_security_rules {
+    protocol    = "6"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    description = "Allow OKE control plane communication"
+
+    tcp_options {
+      min = 12250
+      max = 12250
+    }
+  }
+
   # Allow all egress
   egress_security_rules {
     protocol         = "all"
@@ -182,6 +208,53 @@ resource "oci_core_security_list" "private" {
     source      = cidrsubnet(var.vcn_cidr, 8, 1)
     source_type = "CIDR_BLOCK"
     description = "Allow all traffic within private subnet"
+  }
+
+  # Allow Kubernetes API to worker node communication (kubelet, metrics)
+  ingress_security_rules {
+    protocol    = "6"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    description = "Allow K8s API server to worker node communication"
+
+    tcp_options {
+      min = 10250
+      max = 10250
+    }
+  }
+
+  # Allow OKE control plane to worker nodes
+  ingress_security_rules {
+    protocol    = "6"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    description = "Allow OKE control plane to worker node communication"
+
+    tcp_options {
+      min = 12250
+      max = 12250
+    }
+  }
+
+  # Allow NodePort services
+  ingress_security_rules {
+    protocol    = "6"
+    source      = cidrsubnet(var.vcn_cidr, 8, 0)
+    source_type = "CIDR_BLOCK"
+    description = "Allow NodePort service access from public subnet"
+
+    tcp_options {
+      min = 30000
+      max = 32767
+    }
+  }
+
+  # Allow ICMP for path discovery
+  ingress_security_rules {
+    protocol    = "1"
+    source      = "0.0.0.0/0"
+    source_type = "CIDR_BLOCK"
+    description = "Allow ICMP for path discovery"
   }
 
   # Allow all egress

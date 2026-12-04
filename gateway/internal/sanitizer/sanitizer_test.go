@@ -67,6 +67,9 @@ Please validate the AccountingDate column before import.`
 	if result.MaskedTypes["ssn"] < 2 {
 		t.Errorf("expected at least 2 SSNs masked, got %d", result.MaskedTypes["ssn"])
 	}
+	// FBDI field names (LedgerId, AccountingDate) should pass through unmasked
+	assertContains(t, result.Text, "LedgerId")
+	assertContains(t, result.Text, "AccountingDate")
 }
 
 // ---------------------------------------------------------------------------
@@ -85,6 +88,8 @@ Assign the Employee role in the /hcmRestApi/resources/v1/workers endpoint.`
 	if result.MaskedTypes["email"] < 2 {
 		t.Errorf("expected at least 2 emails masked, got %d", result.MaskedTypes["email"])
 	}
+	// REST API path should pass through unmasked
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/workers")
 }
 
 func TestSanitize_Email_InOICIntegrationConfig(t *testing.T) {
@@ -112,6 +117,8 @@ validation errors? The supplier record is 200000067890123.`
 	assertMasked(t, result, "300000089012345")
 	assertMasked(t, result, "200000067890123")
 	assertMaskedType(t, result, "oracle_oracle_object_id", 2)
+	// REST API path should pass through
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/invoices/")
 }
 
 func TestSanitize_OracleObjectID_InPayrollContext(t *testing.T) {
@@ -123,6 +130,8 @@ element entry via /hcmRestApi/resources/v1/payrollResults.`
 	result := s.Sanitize(prompt, tm)
 	assertMasked(t, result, "300000112233445")
 	assertMasked(t, result, "300000998877665")
+	// REST API path should pass through
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/payrollResults")
 }
 
 // ---------------------------------------------------------------------------
@@ -158,10 +167,10 @@ in the DEFAULT FOR clause. The formula uses l_accrual_rate for calculation.`
 }
 
 // ---------------------------------------------------------------------------
-// Fusion REST API paths — at least 2 test cases
+// Fusion REST API paths — pass through unmasked (Claude needs these)
 // ---------------------------------------------------------------------------
 
-func TestSanitize_FusionRESTAPI_InvoiceQuery(t *testing.T) {
+func TestSanitize_FusionRESTAPI_PassThrough(t *testing.T) {
 	s, tm := newTestSanitizer()
 	prompt := `Fetch all approved invoices using
 GET /fscmRestApi/resources/v1/invoices?q=InvoiceStatus=APPROVED&limit=500
@@ -169,8 +178,9 @@ and then post the payment batch to
 POST /fscmRestApi/resources/v1/paymentProcessRequests`
 
 	result := s.Sanitize(prompt, tm)
-	assertContains(t, result.Text, "[MASKED:oracle_fusion_rest_api:")
-	assertMaskedType(t, result, "oracle_fusion_rest_api", 2)
+	// REST API paths should NOT be masked — Claude needs them
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/invoices")
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/paymentProcessRequests")
 }
 
 func TestSanitize_FusionRESTAPI_HCMWorker(t *testing.T) {
@@ -181,13 +191,15 @@ hire payload. After that, update their assignment via
 Their SSN is 222-33-4444 and email is newhire@company.com.`
 
 	result := s.Sanitize(prompt, tm)
-	assertContains(t, result.Text, "[MASKED:oracle_fusion_rest_api:")
+	// REST API paths pass through
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/workers")
+	// Sensitive data still masked
 	assertMasked(t, result, "222-33-4444")
 	assertMasked(t, result, "newhire@company.com")
 }
 
 // ---------------------------------------------------------------------------
-// OTBI subject areas — at least 2 test cases
+// OTBI subject areas — pass through unmasked (Claude needs these)
 // ---------------------------------------------------------------------------
 
 func TestSanitize_OTBI_FinancialsAnalysis(t *testing.T) {
@@ -197,8 +209,9 @@ to analyze GL balances. Join with oracle.apps.fscm.model.analytics.payables.Invo
 for AP subledger drill-down.`
 
 	result := s.Sanitize(prompt, tm)
-	assertContains(t, result.Text, "[MASKED:oracle_otbi_subject_area:")
-	assertMaskedType(t, result, "oracle_otbi_subject_area", 2)
+	// OTBI subject areas should pass through unmasked
+	assertContains(t, result.Text, "oracle.apps.fscm.model.analytics.FinancialsAM")
+	assertContains(t, result.Text, "oracle.apps.fscm.model.analytics.payables.InvoicesAM")
 }
 
 func TestSanitize_OTBI_HCMWorkforce(t *testing.T) {
@@ -207,11 +220,12 @@ func TestSanitize_OTBI_HCMWorkforce(t *testing.T) {
 Cross-reference with oracle.apps.hcm.model.analytics.AbsenceAM to calculate absenteeism rates.`
 
 	result := s.Sanitize(prompt, tm)
-	assertMaskedType(t, result, "oracle_otbi_subject_area", 2)
+	assertContains(t, result.Text, "oracle.apps.hcm.model.analytics.WorkforceAM")
+	assertContains(t, result.Text, "oracle.apps.hcm.model.analytics.AbsenceAM")
 }
 
 // ---------------------------------------------------------------------------
-// BIP report paths — at least 2 test cases
+// BIP report paths — pass through unmasked (Claude needs these)
 // ---------------------------------------------------------------------------
 
 func TestSanitize_BIP_GLReport(t *testing.T) {
@@ -221,7 +235,9 @@ and email results to finance-team@corp.com. The data model is at
 /xmlpserver/Custom/Finance/GLTrialBalance.xdm.`
 
 	result := s.Sanitize(prompt, tm)
-	assertContains(t, result.Text, "[MASKED:oracle_bip_report:")
+	// BIP report paths pass through
+	assertContains(t, result.Text, "/xmlpserver/Custom/Finance/GLTrialBalance.xdo")
+	// Email still masked
 	assertMasked(t, result, "finance-team@corp.com")
 }
 
@@ -232,12 +248,14 @@ Also update the bursting configuration in /xmlpserver/Custom/HCM/ to
 deliver payslips to employees via email.`
 
 	result := s.Sanitize(prompt, tm)
-	assertContains(t, result.Text, "[MASKED:oracle_bip_report:")
+	// BIP paths pass through
+	assertContains(t, result.Text, "Custom/HCM/Payslip.xdo")
+	// SSN still masked
 	assertMasked(t, result, "555-66-7777")
 }
 
 // ---------------------------------------------------------------------------
-// OIC endpoints — at least 2 test cases
+// OIC endpoints — at least 2 test cases (still masked — infrastructure URLs)
 // ---------------------------------------------------------------------------
 
 func TestSanitize_OIC_ERPIntegration(t *testing.T) {
@@ -248,6 +266,8 @@ The BatchName column should be set to "Q4_CLOSE".`
 
 	result := s.Sanitize(prompt, tm)
 	assertContains(t, result.Text, "[MASKED:oracle_oic_endpoint:")
+	// FBDI field name passes through
+	assertContains(t, result.Text, "BatchName")
 }
 
 func TestSanitize_OIC_HCMIntegration(t *testing.T) {
@@ -258,10 +278,12 @@ Connect it to the /hcmRestApi/resources/v1/workers endpoint.`
 
 	result := s.Sanitize(prompt, tm)
 	assertMaskedType(t, result, "oracle_oic_endpoint", 2)
+	// REST API path passes through
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/workers")
 }
 
 // ---------------------------------------------------------------------------
-// FBDI fields — at least 2 test cases
+// FBDI fields — pass through unmasked (Claude needs column names)
 // ---------------------------------------------------------------------------
 
 func TestSanitize_FBDI_JournalImport(t *testing.T) {
@@ -272,12 +294,12 @@ CurrencyCode, ActualFlag, DebitAmount, CreditAmount.
 Set BatchName to "MAR_2025_ACCRUALS" and BatchDescription to "Monthly accruals".`
 
 	result := s.Sanitize(prompt, tm)
-	assertMasked(t, result, "LedgerId")
-	assertMasked(t, result, "AccountingDate")
-	assertMasked(t, result, "JournalSourceName")
-	assertMasked(t, result, "DebitAmount")
-	assertMasked(t, result, "CreditAmount")
-	assertMaskedType(t, result, "oracle_fbdi_field", 2)
+	// FBDI field names should pass through unmasked — Claude needs them
+	assertContains(t, result.Text, "LedgerId")
+	assertContains(t, result.Text, "AccountingDate")
+	assertContains(t, result.Text, "JournalSourceName")
+	assertContains(t, result.Text, "DebitAmount")
+	assertContains(t, result.Text, "CreditAmount")
 }
 
 func TestSanitize_FBDI_SegmentValues(t *testing.T) {
@@ -287,8 +309,10 @@ for Company, SegmentValue2 for Cost Center. The ActualFlag should be 'A' for
 actuals and the CurrencyCode is USD.`
 
 	result := s.Sanitize(prompt, tm)
-	assertMasked(t, result, "ActualFlag")
-	assertMasked(t, result, "CurrencyCode")
+	// FBDI fields pass through
+	assertContains(t, result.Text, "ActualFlag")
+	assertContains(t, result.Text, "CurrencyCode")
+	assertContains(t, result.Text, "SegmentValue1")
 }
 
 // ---------------------------------------------------------------------------
@@ -307,6 +331,8 @@ Project Falcon. Create a new business unit in /fscmRestApi/resources/v1/business
 	assertMasked(t, result, "project falcon")
 	assertContains(t, result.Text, "[MASKED:dict_codename:")
 	assertContains(t, result.Text, "[MASKED:dict_client:")
+	// REST API path passes through
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/businessUnits")
 }
 
 func TestSanitize_Dictionary_InternalSystems(t *testing.T) {
@@ -320,6 +346,8 @@ Contact admin@internal.co for access credentials.`
 	result := s.Sanitize(prompt, tm)
 	assertContains(t, result.Text, "[MASKED:dict_internal_system:")
 	assertMasked(t, result, "admin@internal.co")
+	// REST API path passes through
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/payrolls")
 }
 
 // ---------------------------------------------------------------------------
@@ -345,19 +373,26 @@ BIP template: /xmlpserver/Custom/HCM/PayrollRegister.xdo`
 
 	result := s.Sanitize(prompt, tm)
 
-	// Verify nothing sensitive remains
+	// Verify sensitive data is masked
 	assertMasked(t, result, "999-88-7766")
 	assertMasked(t, result, "john.smith@globex.com")
 	assertMasked(t, result, "300000055667788")
 	assertMasked(t, result, "FORMULA_NAME")
 	assertMasked(t, result, "PER_ASG_ORG_NAME")
 
-	// Verify multiple categories hit
-	if result.MaskedCount < 10 {
-		t.Errorf("expected at least 10 masked values in complex prompt, got %d", result.MaskedCount)
+	// Verify analytical data passes through
+	assertContains(t, result.Text, "/hcmRestApi/resources/v1/payrollResults")
+	assertContains(t, result.Text, "LedgerId")
+	assertContains(t, result.Text, "AccountingDate")
+	assertContains(t, result.Text, "oracle.apps.hcm.model.analytics.PayrollAM")
+	assertContains(t, result.Text, "/xmlpserver/Custom/HCM/PayrollRegister.xdo")
+
+	// Verify multiple categories hit (sensitive ones)
+	if result.MaskedCount < 6 {
+		t.Errorf("expected at least 6 masked values in complex prompt, got %d", result.MaskedCount)
 	}
-	if len(result.MaskedTypes) < 4 {
-		t.Errorf("expected at least 4 masked categories, got %d: %v", len(result.MaskedTypes), result.MaskedTypes)
+	if len(result.MaskedTypes) < 3 {
+		t.Errorf("expected at least 3 masked categories, got %d: %v", len(result.MaskedTypes), result.MaskedTypes)
 	}
 }
 
@@ -376,15 +411,47 @@ JournalCategoryName = "Purchase Invoices", DebitAmount, CreditAmount.`
 
 	result := s.Sanitize(prompt, tm)
 
+	// Sensitive data masked
 	assertMasked(t, result, "200000011223344")
 	assertMasked(t, result, "ap-team@enterprise.com")
 	assertMasked(t, result, "ap-lead@enterprise.com")
-	assertMasked(t, result, "LedgerId")
-	assertMasked(t, result, "DebitAmount")
 
-	if result.MaskedCount < 8 {
-		t.Errorf("expected at least 8 masked values, got %d", result.MaskedCount)
+	// Analytical data passes through
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/invoices")
+	assertContains(t, result.Text, "/fscmRestApi/resources/v1/paymentProcessRequests")
+	assertContains(t, result.Text, "oracle.apps.fscm.model.analytics.payables.InvoicesAM")
+	assertContains(t, result.Text, "LedgerId")
+	assertContains(t, result.Text, "DebitAmount")
+	assertContains(t, result.Text, "CreditAmount")
+	assertContains(t, result.Text, "BatchName")
+
+	if result.MaskedCount < 3 {
+		t.Errorf("expected at least 3 masked values, got %d", result.MaskedCount)
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Fusion REST response — person data masked, analytical data through
+// ---------------------------------------------------------------------------
+
+func TestSanitize_FusionRESTResponse_PersonDataMasked(t *testing.T) {
+	s, tm := newTestSanitizer()
+	prompt := `Here is the Fusion REST response:
+{"PersonName": "Jane Doe", "PersonNumber": "12345", "DepartmentName": "Engineering",
+"LegalEntityName": "Acme Corp", "Status": "ACTIVE", "Amount": 5000.00,
+"WorkerNumber": "EMP00456"}`
+
+	result := s.Sanitize(prompt, tm)
+
+	// Person-identifying data SHOULD be masked
+	assertContains(t, result.Text, "[MASKED:oracle_fusion_person_name:")
+	assertContains(t, result.Text, "[MASKED:oracle_fusion_employee_id:")
+	assertContains(t, result.Text, "[MASKED:oracle_fusion_org_name:")
+
+	// Analytical/structural data should NOT be masked
+	assertContains(t, result.Text, "Engineering")
+	assertContains(t, result.Text, "ACTIVE")
+	assertContains(t, result.Text, "5000")
 }
 
 // ---------------------------------------------------------------------------
@@ -436,4 +503,30 @@ in Oracle Fusion Cloud Financials?`
 	if result.MaskedCount != 0 {
 		t.Errorf("expected 0 masked values, got %d", result.MaskedCount)
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Credential leak protection — defense-in-depth
+// ---------------------------------------------------------------------------
+
+func TestSanitize_CredentialLeakProtection(t *testing.T) {
+	s, tm := newTestSanitizer()
+	prompt := `The agent received this request:
+Authorization: Basic YWRtaW46c2VjcmV0UEBzc3dvcmQ=
+And the config had {"fusion_password": "MyS3cretP@ss!", "username": "admin"}.
+The query returned 42 invoices totaling $1,250,000.`
+
+	result := s.Sanitize(prompt, tm)
+
+	// Basic auth header must be masked
+	assertMasked(t, result, "Basic YWRtaW46c2VjcmV0UEBzc3dvcmQ=")
+	assertMaskedType(t, result, "basic_auth", 1)
+
+	// Password field must be masked
+	assertMasked(t, result, `"fusion_password": "MyS3cretP@ss!"`)
+	assertMaskedType(t, result, "password_field", 1)
+
+	// Non-sensitive content preserved
+	assertContains(t, result.Text, "42 invoices")
+	assertContains(t, result.Text, "$1,250,000")
 }

@@ -28,8 +28,29 @@ func main() {
 		os.Exit(1)
 	}
 
-	// Initialize API key store and bootstrap initial admin key
-	keyStore := auth.NewKeyStore(logger)
+	// Initialize Redis client (required for API key store and session store)
+	if cfg.RedisURL == "" {
+		logger.Error("REDIS_URL is required")
+		os.Exit(1)
+	}
+	opts, err := redis.ParseURL(cfg.RedisURL)
+	if err != nil {
+		logger.Error("invalid REDIS_URL", "error", err)
+		os.Exit(1)
+	}
+	redisClient := redis.NewClient(opts)
+	{
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := redisClient.Ping(ctx).Err(); err != nil {
+			logger.Error("Redis is not reachable", "error", err)
+			os.Exit(1)
+		}
+	}
+	logger.Info("Redis connected")
+
+	// Initialize API key store (Redis-backed, shared across replicas)
+	keyStore := auth.NewKeyStore(redisClient, logger)
 	if bootstrapKey := keyStore.Bootstrap(); bootstrapKey != "" {
 		logger.Info("=== INITIAL ADMIN API KEY (save this, it will not be shown again) ===")
 		logger.Info("admin_key", "key", bootstrapKey)
@@ -41,26 +62,9 @@ func main() {
 	authMW := auth.NewMiddleware(logger, keyStore)
 	keyHandler := auth.NewKeyHandler(keyStore)
 
-	// Create SessionStore (optional — nil if no Redis configured)
-	var sessionStore *tokenmap.SessionStore
-	if cfg.RedisURL != "" {
-		opts, err := redis.ParseURL(cfg.RedisURL)
-		if err != nil {
-			logger.Error("invalid REDIS_URL", "error", err)
-			os.Exit(1)
-		}
-		redisClient := redis.NewClient(opts)
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if err := redisClient.Ping(ctx).Err(); err != nil {
-			logger.Warn("Redis unavailable, falling back to in-memory token mapping", "error", err)
-		} else {
-			sessionStore = tokenmap.NewSessionStore(redisClient, 30*time.Minute)
-			logger.Info("Redis session store initialized")
-		}
-	} else {
-		logger.Info("no REDIS_URL configured, using in-memory token mapping only")
-	}
+	// Session store for token mapping (uses same Redis client)
+	sessionStore := tokenmap.NewSessionStore(redisClient, 30*time.Minute)
+	logger.Info("Redis session store initialized")
 
 	// Create policy engine (loads .rego files from policies directory)
 	policiesDir := os.Getenv("POLICIES_DIR")

@@ -1,0 +1,152 @@
+{
+  "module": "erp_tax",
+  "display_name": "ERP - Tax Configuration",
+  "tasks": [
+    {
+      "task_id": "TAX_REGIME",
+      "task_name": "Manage Tax Regimes",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Regimes",
+      "description": "Creates tax regimes that represent a country or region's tax authority framework governing tax calculation",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxRegimes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TaxRegimeCode", "type": "string", "description": "Code identifying the tax regime", "max_length": 30},
+        {"name": "TaxRegimeName", "type": "string", "description": "Name of the tax regime", "max_length": 240},
+        {"name": "CountryCode", "type": "string", "description": "ISO country code for the tax regime", "max_length": 2},
+        {"name": "EffectiveFrom", "type": "date", "description": "Date from which the tax regime is effective"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the tax regime", "max_length": 240},
+        {"name": "ParentRegimeCode", "type": "string", "description": "Parent tax regime code for hierarchical regimes"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the tax regime is active", "default": true},
+        {"name": "HasSubRegimesFlag", "type": "boolean", "description": "Whether this regime has sub-regimes", "default": false}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "TAX_RATE",
+      "task_name": "Manage Tax Rates",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Rates",
+      "description": "Creates tax rates within a tax regime defining the percentage or flat amount applied to transactions",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxRates",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TaxRateCode", "type": "string", "description": "Code identifying the tax rate", "max_length": 30},
+        {"name": "TaxRateName", "type": "string", "description": "Display name of the tax rate", "max_length": 240},
+        {"name": "TaxRegimeCode", "type": "string", "description": "Tax regime this rate belongs to", "max_length": 30},
+        {"name": "TaxCode", "type": "string", "description": "Tax code this rate applies to", "max_length": 30},
+        {"name": "Percentage", "type": "number", "description": "Tax rate percentage"},
+        {"name": "EffectiveFrom", "type": "date", "description": "Date from which the rate is effective"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the tax rate", "max_length": 240},
+        {"name": "RateType", "type": "string", "description": "Type of rate: Percentage or Amount", "default": "Percentage"},
+        {"name": "DefaultFlag", "type": "boolean", "description": "Whether this is the default rate for the tax", "default": false},
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the rate is active", "default": true}
+      ],
+      "valid_values": {
+        "RateType": ["Percentage", "Amount"]
+      },
+      "dependencies": ["TAX_REGIME"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "TAX_RULE",
+      "task_name": "Manage Tax Rules",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Rules",
+      "description": "Creates tax rules that determine applicability, place of supply, and rate determination logic",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxRules",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "TaxRuleCode", "type": "string", "description": "Code identifying the tax rule", "max_length": 30},
+        {"name": "TaxRegimeCode", "type": "string", "description": "Tax regime this rule belongs to", "max_length": 30},
+        {"name": "TaxCode", "type": "string", "description": "Tax code this rule applies to", "max_length": 30},
+        {"name": "RuleType", "type": "string", "description": "Type of rule: Applicability, Place of Supply, Tax Rate, Recovery Rate"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the rule", "max_length": 240},
+        {"name": "Priority", "type": "integer", "description": "Evaluation priority (lower number = higher priority)"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the rule is active", "default": true},
+        {"name": "EffectiveFrom", "type": "date", "description": "Date from which the rule is effective"}
+      ],
+      "valid_values": {
+        "RuleType": ["Applicability", "Place of Supply", "Tax Rate", "Recovery Rate", "Tax Exemption"]
+      },
+      "dependencies": ["TAX_REGIME"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "TAX_REG",
+      "task_name": "Manage Tax Registrations",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Registrations",
+      "description": "Creates tax registration records linking legal entities or parties to tax authorities",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxRegistrations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "RegistrationNumber", "type": "string", "description": "Tax registration number", "max_length": 60},
+        {"name": "TaxRegimeCode", "type": "string", "description": "Tax regime for the registration", "max_length": 30},
+        {"name": "PartyName", "type": "string", "description": "Name of the registering party (legal entity, supplier, or customer)", "max_length": 240},
+        {"name": "EffectiveFrom", "type": "date", "description": "Date from which the registration is effective"}
+      ],
+      "optional_params": [
+        {"name": "PartyType", "type": "string", "description": "Type of party: LEGAL_ENTITY, SUPPLIER, CUSTOMER"},
+        {"name": "IssuingAuthority", "type": "string", "description": "Name of the issuing tax authority"},
+        {"name": "DefaultFlag", "type": "boolean", "description": "Whether this is the default registration", "default": false},
+        {"name": "EffectiveTo", "type": "date", "description": "Date after which the registration expires"}
+      ],
+      "valid_values": {
+        "PartyType": ["LEGAL_ENTITY", "SUPPLIER", "CUSTOMER"]
+      },
+      "dependencies": ["TAX_REGIME"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "TAX_RPT",
+      "task_name": "Manage Tax Reporting Types",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Tax Reporting Types",
+      "description": "Creates tax reporting type codes used for classifying transactions on regulatory tax reports",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/taxReportingTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ReportingTypeCode", "type": "string", "description": "Code for the reporting type", "max_length": 30},
+        {"name": "ReportingTypeName", "type": "string", "description": "Name of the reporting type", "max_length": 80},
+        {"name": "TaxRegimeCode", "type": "string", "description": "Tax regime for the reporting type", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the reporting type", "max_length": 240},
+        {"name": "DataType", "type": "string", "description": "Data type of the reporting type value: Text, Number, Date"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the reporting type is active", "default": true}
+      ],
+      "valid_values": {
+        "DataType": ["Text", "Number", "Date"]
+      },
+      "dependencies": ["TAX_REGIME"],
+      "sequence_order": 50
+    },
+    {
+      "task_id": "TAX_WHT",
+      "task_name": "Manage Withholding Taxes",
+      "fsm_path": "Setup and Maintenance > Financials > Manage Withholding Tax Setup",
+      "description": "Creates withholding tax definitions for automatic tax withholding on supplier payments",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/withholdingTaxes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "WithholdingTaxCode", "type": "string", "description": "Code for the withholding tax", "max_length": 30},
+        {"name": "WithholdingTaxName", "type": "string", "description": "Name of the withholding tax", "max_length": 80},
+        {"name": "TaxRegimeCode", "type": "string", "description": "Tax regime for the withholding", "max_length": 30},
+        {"name": "WithholdingRate", "type": "number", "description": "Withholding rate percentage"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the withholding tax", "max_length": 240},
+        {"name": "ThresholdAmount", "type": "number", "description": "Minimum transaction amount before withholding applies"},
+        {"name": "WithholdingAccount", "type": "string", "description": "GL account for withholding liability"},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the withholding tax is active", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": ["TAX_REGIME"],
+      "sequence_order": 60
+    }
+  ]
+}

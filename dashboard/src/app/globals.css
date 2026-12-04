@@ -3,52 +3,76 @@
 @tailwind utilities;
 
 @layer base {
-  /* Custom scrollbar for dark theme */
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: #374151;
-    border-radius: 3px;
+    background: #2D3348;
+    border-radius: 2px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #4b5563;
+    background: #3B4560;
+  }
+
+  ::selection {
+    background: rgba(59, 130, 246, 0.25);
+    color: #F1F5F9;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
 @layer components {
+  /* Cards */
   .card {
-    @apply rounded-lg border border-gray-800 bg-gray-900 p-6;
+    @apply rounded-card border border-border bg-bg-card p-card-pad;
   }
-  .card-header {
-    @apply mb-4 text-lg font-semibold text-white;
-  }
+
+  /* Buttons */
   .btn-primary {
-    @apply rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-indigo-500 disabled:opacity-50;
+    @apply rounded-btn bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-secondary {
-    @apply rounded-md border border-gray-700 bg-gray-800 px-4 py-2 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-700 disabled:opacity-50;
+    @apply rounded-btn border border-border bg-bg-elevated px-4 py-2 text-sm font-semibold text-text-secondary transition-colors hover:border-border-hover hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-40;
   }
+  .btn-ghost {
+    @apply rounded-btn px-3 py-2 text-sm font-medium text-text-muted transition-colors hover:bg-bg-elevated hover:text-text-primary;
+  }
+  .btn-danger {
+    @apply rounded-btn bg-danger/10 px-3 py-2 text-sm font-medium text-danger transition-colors hover:bg-danger/20;
+  }
+
+  /* Inputs */
   .input {
-    @apply rounded-md border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-200 placeholder-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500;
+    @apply rounded-btn border border-border bg-bg px-3 py-2 text-sm text-text-primary placeholder-text-faint transition-colors focus:border-accent focus:outline-none;
   }
-  .badge-green {
-    @apply inline-flex items-center rounded-full bg-green-900/50 px-2 py-0.5 text-xs font-medium text-green-400;
+
+  /* Status indicators */
+  .dot {
+    @apply h-2 w-2 rounded-full;
   }
-  .badge-red {
-    @apply inline-flex items-center rounded-full bg-red-900/50 px-2 py-0.5 text-xs font-medium text-red-400;
+  .dot-ok {
+    @apply bg-success;
   }
-  .badge-yellow {
-    @apply inline-flex items-center rounded-full bg-yellow-900/50 px-2 py-0.5 text-xs font-medium text-yellow-400;
+  .dot-warn {
+    @apply bg-warning;
   }
-  .badge-blue {
-    @apply inline-flex items-center rounded-full bg-blue-900/50 px-2 py-0.5 text-xs font-medium text-blue-400;
+  .dot-err {
+    @apply bg-danger;
   }
-  .badge-gray {
-    @apply inline-flex items-center rounded-full bg-gray-800 px-2 py-0.5 text-xs font-medium text-gray-400;
+  .dot-idle {
+    @apply bg-text-faint;
+  }
+
+  /* Spinner */
+  .spinner {
+    @apply h-4 w-4 animate-spin rounded-full border-2 border-text-faint border-t-accent;
   }
 }

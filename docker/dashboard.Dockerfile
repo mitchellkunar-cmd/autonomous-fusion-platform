@@ -14,7 +14,7 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-RUN adduser -D -u 1000 dashboard
+RUN adduser -D -u 1001 dashboard
 
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static

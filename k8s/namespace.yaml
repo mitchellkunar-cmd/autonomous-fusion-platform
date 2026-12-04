@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: afp
+  labels:
+    app.kubernetes.io/part-of: autonomous-fusion-platform
+    environment: dev

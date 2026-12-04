@@ -1,0 +1,263 @@
+{
+  "module": "hcm_core",
+  "display_name": "HCM - Core HR",
+  "tasks": [
+    {
+      "task_id": "HCM_DEPT",
+      "task_name": "Manage Departments",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Departments",
+      "description": "Creates organizational departments used for worker assignments, reporting, and cost allocation",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/departments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "DepartmentName", "type": "string", "description": "Name of the department", "max_length": 240},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the department is effective"}
+      ],
+      "optional_params": [
+        {"name": "DepartmentCode", "type": "string", "description": "Short code for the department", "max_length": 30},
+        {"name": "LocationId", "type": "integer", "description": "ID of the physical location for the department"},
+        {"name": "ManagerPersonId", "type": "integer", "description": "Person ID of the department manager"},
+        {"name": "SetName", "type": "string", "description": "Reference data set name"},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the department is active", "default": "A"}
+      ],
+      "valid_values": {
+        "ActiveStatus": ["A", "I"]
+      },
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "HCM_JOB",
+      "task_name": "Manage Jobs",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Jobs",
+      "description": "Creates job definitions that represent generic roles within the organization",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/jobs",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "JobName", "type": "string", "description": "Name of the job", "max_length": 240},
+        {"name": "JobCode", "type": "string", "description": "Short code for the job", "max_length": 30},
+        {"name": "JobFamilyName", "type": "string", "description": "Job family this job belongs to", "max_length": 240},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the job is effective"}
+      ],
+      "optional_params": [
+        {"name": "FullPartTime", "type": "string", "description": "Whether the job is full-time or part-time"},
+        {"name": "RegularTemporary", "type": "string", "description": "Whether the job is regular or temporary"},
+        {"name": "SetName", "type": "string", "description": "Reference data set name"},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the job is active", "default": "A"}
+      ],
+      "valid_values": {
+        "FullPartTime": ["FULL_TIME", "PART_TIME"],
+        "RegularTemporary": ["REGULAR", "TEMPORARY"]
+      },
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "HCM_POS",
+      "task_name": "Manage Positions",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Positions",
+      "description": "Creates specific positions within departments that workers can be assigned to",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/positions",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PositionName", "type": "string", "description": "Name of the position", "max_length": 240},
+        {"name": "PositionCode", "type": "string", "description": "Short code for the position", "max_length": 30},
+        {"name": "JobId", "type": "integer", "description": "ID of the job associated with this position"},
+        {"name": "DepartmentId", "type": "integer", "description": "ID of the department this position belongs to"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the position is effective"}
+      ],
+      "optional_params": [
+        {"name": "GradeId", "type": "integer", "description": "ID of the grade assigned to this position"},
+        {"name": "LocationId", "type": "integer", "description": "ID of the work location for this position"},
+        {"name": "HeadCount", "type": "integer", "description": "Maximum number of workers for this position", "default": 1},
+        {"name": "FullPartTime", "type": "string", "description": "Whether the position is full-time or part-time"},
+        {"name": "RegularTemporary", "type": "string", "description": "Whether the position is regular or temporary"},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the position is active", "default": "A"}
+      ],
+      "valid_values": {
+        "FullPartTime": ["FULL_TIME", "PART_TIME"],
+        "RegularTemporary": ["REGULAR", "TEMPORARY"]
+      },
+      "dependencies": ["HCM_DEPT", "HCM_JOB", "HCM_GRADE"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "HCM_GRADE",
+      "task_name": "Manage Grades",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Grades",
+      "description": "Creates grade definitions used to classify positions and determine compensation ranges",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/grades",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "GradeName", "type": "string", "description": "Name of the grade", "max_length": 240},
+        {"name": "GradeCode", "type": "string", "description": "Short code for the grade", "max_length": 30},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the grade is effective"}
+      ],
+      "optional_params": [
+        {"name": "SetName", "type": "string", "description": "Reference data set name"},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the grade is active", "default": "A"},
+        {"name": "CeilingStep", "type": "integer", "description": "Maximum step within the grade for step-based progression"}
+      ],
+      "valid_values": {
+        "ActiveStatus": ["A", "I"]
+      },
+      "dependencies": [],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "HCM_LOC",
+      "task_name": "Manage HCM Locations",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Locations",
+      "description": "Creates HCM-specific location records for worker assignments and organizational structures",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/locations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LocationName", "type": "string", "description": "Name of the HCM location", "max_length": 60},
+        {"name": "LocationCode", "type": "string", "description": "Short code for the location", "max_length": 60},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the location is effective"}
+      ],
+      "optional_params": [
+        {"name": "CountryCode", "type": "string", "description": "ISO country code", "max_length": 2},
+        {"name": "AddressLine1", "type": "string", "description": "First line of the street address", "max_length": 240},
+        {"name": "City", "type": "string", "description": "City of the location", "max_length": 30},
+        {"name": "State", "type": "string", "description": "State or province", "max_length": 120},
+        {"name": "PostalCode", "type": "string", "description": "Postal or zip code", "max_length": 30},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the location is active", "default": "A"}
+      ],
+      "valid_values": {
+        "ActiveStatus": ["A", "I"]
+      },
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "HCM_WORKER",
+      "task_name": "Create Worker",
+      "fsm_path": "My Client Groups > Person Management > Create Worker",
+      "description": "Creates a new worker record including person details and initial work relationship",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/workers",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "FirstName", "type": "string", "description": "First name of the worker", "max_length": 150},
+        {"name": "LastName", "type": "string", "description": "Last name of the worker", "max_length": 150},
+        {"name": "DateOfBirth", "type": "date", "description": "Date of birth of the worker"},
+        {"name": "HireDate", "type": "date", "description": "Date the worker is hired"},
+        {"name": "LegalEmployerName", "type": "string", "description": "Legal employer for the worker", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "MiddleName", "type": "string", "description": "Middle name of the worker", "max_length": 80},
+        {"name": "EmailAddress", "type": "string", "description": "Email address of the worker", "max_length": 240},
+        {"name": "PersonNumber", "type": "string", "description": "Person number (auto-generated if blank)", "max_length": 30},
+        {"name": "Gender", "type": "string", "description": "Gender of the worker"},
+        {"name": "DepartmentName", "type": "string", "description": "Initial department assignment", "max_length": 240},
+        {"name": "JobName", "type": "string", "description": "Initial job assignment", "max_length": 240},
+        {"name": "PositionName", "type": "string", "description": "Initial position assignment", "max_length": 240},
+        {"name": "WorkerType", "type": "string", "description": "Type of worker: Employee, Contingent Worker, Nonworker"}
+      ],
+      "valid_values": {
+        "Gender": ["M", "F", "UNKNOWN"],
+        "WorkerType": ["E", "C", "N"]
+      },
+      "dependencies": ["HCM_DEPT"],
+      "sequence_order": 40
+    },
+    {
+      "task_id": "HCM_ASSIGN",
+      "task_name": "Manage Assignments",
+      "fsm_path": "My Client Groups > Person Management > Manage Assignments",
+      "description": "Creates or updates worker assignment details including job, position, department, and location",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/assignments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker to create assignment for"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective date of the assignment change"},
+        {"name": "ActionCode", "type": "string", "description": "Action code for the assignment change (e.g., HIRE, TRANSFER, PROMOTION)"}
+      ],
+      "optional_params": [
+        {"name": "DepartmentId", "type": "integer", "description": "Department ID for the assignment"},
+        {"name": "JobId", "type": "integer", "description": "Job ID for the assignment"},
+        {"name": "PositionId", "type": "integer", "description": "Position ID for the assignment"},
+        {"name": "GradeId", "type": "integer", "description": "Grade ID for the assignment"},
+        {"name": "LocationId", "type": "integer", "description": "Work location ID"},
+        {"name": "ManagerPersonId", "type": "integer", "description": "Person ID of the direct manager"},
+        {"name": "AssignmentStatusTypeCode", "type": "string", "description": "Status of the assignment"}
+      ],
+      "valid_values": {
+        "ActionCode": ["HIRE", "TRANSFER", "PROMOTION", "DEMOTION", "CHANGE_ASSIGNMENT", "ADD_ASSIGNMENT"],
+        "AssignmentStatusTypeCode": ["ACTIVE", "SUSPENDED", "INACTIVE"]
+      },
+      "dependencies": ["HCM_WORKER", "HCM_POS"],
+      "sequence_order": 50
+    },
+    {
+      "task_id": "HCM_PTYPE",
+      "task_name": "Manage Person Types",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Person Types",
+      "description": "Configures person types that classify workers (e.g., Employee, Contingent Worker, Nonworker)",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/personTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "UserPersonType", "type": "string", "description": "User-defined person type name", "max_length": 80},
+        {"name": "SystemPersonType", "type": "string", "description": "System person type code"}
+      ],
+      "optional_params": [
+        {"name": "ActiveFlag", "type": "boolean", "description": "Whether the person type is active", "default": true},
+        {"name": "DefaultFlag", "type": "boolean", "description": "Whether this is the default person type for the category", "default": false}
+      ],
+      "valid_values": {
+        "SystemPersonType": ["EMP", "CWK", "NONWORKER", "APPLICANT", "EX_EMP"]
+      },
+      "dependencies": [],
+      "sequence_order": 8
+    },
+    {
+      "task_id": "HCM_WR",
+      "task_name": "Manage Work Relationships",
+      "fsm_path": "My Client Groups > Person Management > Manage Work Relationships",
+      "description": "Creates or manages work relationships that link a person to a legal employer",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/workRelationships",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the person to create work relationship for"},
+        {"name": "LegalEmployerName", "type": "string", "description": "Name of the legal employer", "max_length": 240},
+        {"name": "WorkerType", "type": "string", "description": "Type of worker: Employee (E), Contingent Worker (C)"},
+        {"name": "StartDate", "type": "date", "description": "Start date of the work relationship"}
+      ],
+      "optional_params": [
+        {"name": "PersonNumber", "type": "string", "description": "Person number for reference", "max_length": 30},
+        {"name": "ReasonCode", "type": "string", "description": "Reason code for the work relationship action"},
+        {"name": "ProjectedEndDate", "type": "date", "description": "Projected end date for contingent workers"}
+      ],
+      "valid_values": {
+        "WorkerType": ["E", "C"]
+      },
+      "dependencies": ["HCM_WORKER"],
+      "sequence_order": 45
+    },
+    {
+      "task_id": "HCM_EMP",
+      "task_name": "Manage Employments",
+      "fsm_path": "My Client Groups > Person Management > Manage Employments",
+      "description": "Manages employment details including terms, conditions, and employment-level attributes",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/emps",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the person"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective start date of the employment record"},
+        {"name": "LegalEmployerName", "type": "string", "description": "Name of the legal employer", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "NoticeperiodLength", "type": "integer", "description": "Notice period length"},
+        {"name": "NoticeperiodUOM", "type": "string", "description": "Unit of measure for notice period (DAYS, WEEKS, MONTHS)"},
+        {"name": "ProbationPeriodLength", "type": "integer", "description": "Probation period length"},
+        {"name": "ProbationPeriodUOM", "type": "string", "description": "Unit of measure for probation period"}
+      ],
+      "valid_values": {
+        "NoticeperiodUOM": ["DAYS", "WEEKS", "MONTHS"],
+        "ProbationPeriodUOM": ["DAYS", "WEEKS", "MONTHS"]
+      },
+      "dependencies": ["HCM_WORKER"],
+      "sequence_order": 55
+    }
+  ]
+}

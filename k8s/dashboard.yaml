@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard
+  namespace: afp
+  labels:
+    app: dashboard
+    app.kubernetes.io/part-of: autonomous-fusion-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dashboard
+  template:
+    metadata:
+      labels:
+        app: dashboard
+    spec:
+      imagePullSecrets:
+        - name: ocir-secret
+      containers:
+        - name: dashboard
+          image: iad.ocir.io/<tenancy-namespace>/afp/dashboard:v1.2.0
+          ports:
+            - containerPort: 3000
+              name: http
+          env:
+            - name: INTERNAL_GATEWAY_URL
+              value: "http://gateway:8080"
+            - name: INTERNAL_AGENT_URL
+              value: "http://agent-service:8000"
+            - name: GATEWAY_API_KEY
+              value: "afp_d071cb5f38b124227a03685363c5e0c0"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard
+  namespace: afp
+  labels:
+    app: dashboard
+spec:
+  type: ClusterIP
+  selector:
+    app: dashboard
+  ports:
+    - port: 3000
+      targetPort: 3000
+      name: http

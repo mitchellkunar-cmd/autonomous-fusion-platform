@@ -1,6 +1,6 @@
 # OCI Tenancy Configuration
-tenancy_ocid     = "ocid1.tenancy.oc1..aaaaaaaexample"
-compartment_ocid = "ocid1.compartment.oc1..aaaaaaaexample"
+tenancy_ocid     = "ocid1.tenancy.oc1..<your-tenancy-ocid>"
+compartment_ocid = "ocid1.compartment.oc1..<your-compartment-ocid>"
 region           = "us-ashburn-1"
 
 # SSH Access

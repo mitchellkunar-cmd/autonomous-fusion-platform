@@ -22,6 +22,7 @@ services:
     environment:
       - REDIS_URL=redis://redis:6379
       - POLICIES_DIR=/policies
+      - BOOTSTRAP_API_KEY=${BOOTSTRAP_API_KEY}
     depends_on:
       redis:
         condition: service_healthy
@@ -42,9 +43,11 @@ services:
       - .env
     environment:
       - AGENT_GATEWAY_URL=http://gateway:8080
+      - AGENT_GATEWAY_API_KEY=${BOOTSTRAP_API_KEY}
       - AGENT_REDIS_URL=redis://redis:6379
       - AGENT_HOST=0.0.0.0
       - AGENT_PORT=8000
+      - AGENT_FUSION_BASE_URL=${FUSION_BASE_URL:-}
     depends_on:
       gateway:
         condition: service_healthy
@@ -64,9 +67,16 @@ services:
     ports:
       - "3000:3000"
     environment:
-      - NEXT_PUBLIC_GATEWAY_URL=http://gateway:8080
-      - NEXT_PUBLIC_AGENT_URL=http://agent-service:8000
-      - NEXT_PUBLIC_AGENT_WS_URL=ws://agent-service:8000
+      # Server-side rewrite targets (used by next.config.js rewrites)
+      - AGENT_SERVICE_URL=http://agent-service:8000
+      - GATEWAY_SERVICE_URL=http://gateway:8080
+      # Server-side gateway proxy (used by /api/gw/[...path]/route.ts to inject auth)
+      - INTERNAL_GATEWAY_URL=http://gateway:8080
+      - GATEWAY_API_KEY=${BOOTSTRAP_API_KEY}
+      # Client-side URLs (fallback — rewrites handle the proxying)
+      - NEXT_PUBLIC_GATEWAY_URL=/api/gw
+      - NEXT_PUBLIC_AGENT_URL=/api/agent
+      - NEXT_PUBLIC_AGENT_WS_URL=ws://localhost:8000
     depends_on:
       - gateway
       - agent-service

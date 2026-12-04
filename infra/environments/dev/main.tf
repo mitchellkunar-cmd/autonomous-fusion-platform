@@ -54,12 +54,20 @@ module "platform" {
   db_data_storage_size_in_tbs = 1
 
   # Cache - single node for dev
-  cache_node_count  = 1
+  cache_node_count    = 1
   cache_memory_in_gbs = 2
 
   # Storage
   audit_bucket_name        = "afp-audit-logs"
   object_storage_namespace = var.object_storage_namespace
+
+  # OKE - minimal for dev
+  kubernetes_version     = "v1.34.2"
+  oke_node_shape         = "VM.Standard.E5.Flex"
+  oke_node_ocpus         = 1
+  oke_node_memory_in_gbs = 16
+  oke_node_count         = 2
+  oke_node_image_id      = "ocid1.image.oc1.iad.aaaaaaaa57cckgua7jypbjeypijy7gbxa4qnpuvio6xbcpm2ctl4bsfiy3jq"
 
   # Vault
   vault_name = "afp-vault"
@@ -81,4 +89,14 @@ output "redis_endpoint" {
 output "adb_connection_string" {
   description = "The Autonomous DB connection string for the dev environment."
   value       = module.platform.adb_connection_string
+}
+
+output "oke_cluster_id" {
+  description = "The OKE cluster OCID for the dev environment."
+  value       = module.platform.oke_cluster_id
+}
+
+output "oke_cluster_endpoint" {
+  description = "The OKE cluster endpoint for the dev environment."
+  value       = module.platform.oke_cluster_endpoint
 }

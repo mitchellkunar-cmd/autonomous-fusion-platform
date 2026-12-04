@@ -34,7 +34,37 @@
     "erp_financials": {
       "file": "erp_financials.json",
       "display_name": "ERP - Financials",
-      "keywords": ["ledger", "chart of accounts", "calendar", "currency", "rate", "subledger", "journal", "intercompany", "AP", "AR", "payment", "receipt", "aging", "fixed asset", "depreciation", "tax", "withholding"]
+      "keywords": ["ledger", "chart of accounts", "calendar", "currency", "rate", "subledger", "journal", "intercompany", "AP", "AR", "payment", "receipt", "aging", "fixed asset", "depreciation", "tax", "withholding", "bank account", "collections", "accounting period"]
+    },
+    "erp_common": {
+      "file": "erp_common.json",
+      "display_name": "ERP - Common Foundation",
+      "keywords": ["business unit", "legal entity", "lookup", "value set", "flexfield", "DFF", "location", "set assignment", "enterprise", "reference data"]
+    },
+    "hcm_core": {
+      "file": "hcm_core.json",
+      "display_name": "HCM - Core HR",
+      "keywords": ["department", "job", "position", "grade", "location", "worker", "employee", "assignment", "person type", "work relationship", "employment", "hire", "transfer"]
+    },
+    "hcm_payroll": {
+      "file": "hcm_payroll.json",
+      "display_name": "HCM - Payroll",
+      "keywords": ["payroll", "element", "earnings", "deduction", "salary", "compensation", "payroll relationship", "calculation card", "cost allocation", "pay"]
+    },
+    "hcm_absence": {
+      "file": "hcm_absence.json",
+      "display_name": "HCM - Absence Management",
+      "keywords": ["absence", "vacation", "sick leave", "leave", "accrual", "absence plan", "absence type", "time off", "PTO"]
+    },
+    "hcm_talent": {
+      "file": "hcm_talent.json",
+      "display_name": "HCM - Talent Management",
+      "keywords": ["goal", "performance", "review", "talent profile", "competency", "succession", "skill", "certification", "development"]
+    },
+    "erp_tax": {
+      "file": "erp_tax.json",
+      "display_name": "ERP - Tax Configuration",
+      "keywords": ["tax regime", "tax rate", "tax rule", "tax registration", "withholding", "VAT", "sales tax", "reporting type"]
     }
   }
 }

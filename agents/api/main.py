@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from api.config import settings
-from api.routes import fbdi, health, jobs, setup, stream, test
+from api.routes import action, chat, fbdi, health, jobs, query, setup, stream, test
 
 logger = logging.getLogger("api")
 
@@ -49,9 +49,12 @@ app.add_middleware(
 
 # -- Routers ----------------------------------------------------------------
 app.include_router(health.router)
+app.include_router(chat.router)
 app.include_router(fbdi.router)
 app.include_router(setup.router)
 app.include_router(test.router)
+app.include_router(query.router)
+app.include_router(action.router)
 app.include_router(jobs.router)
 app.include_router(stream.router)
 

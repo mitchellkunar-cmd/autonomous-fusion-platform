@@ -283,6 +283,124 @@
       ],
       "id": "oracle.apps.fscm.model.analytics.applicationModule.GmsAwardAM",
       "display_name": "Grants - Award Details"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjBillingInvoiceAM",
+      "description": "Project billing invoice records including invoice amounts, customer details, and billing status.",
+      "columns": [
+        {"name": "InvoiceNumber", "display_name": "Invoice Number", "data_type": "VARCHAR", "description": "Project billing invoice number.", "folder": "Invoice"},
+        {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "description": "Project number.", "folder": "Project"},
+        {"name": "ProjectName", "display_name": "Project Name", "data_type": "VARCHAR", "description": "Project name.", "folder": "Project"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Billed customer.", "folder": "Customer"},
+        {"name": "InvoiceAmount", "display_name": "Invoice Amount", "data_type": "NUMBER", "description": "Billing invoice amount.", "folder": "Amounts"},
+        {"name": "InvoiceDate", "display_name": "Invoice Date", "data_type": "DATE", "description": "Invoice date.", "folder": "Dates"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Invoice currency.", "folder": "Amounts"},
+        {"name": "InvoiceStatus", "display_name": "Invoice Status", "data_type": "VARCHAR", "description": "Status: Draft, Approved, Released, Rejected.", "folder": "Invoice"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "InvoiceStatus", "operator": "=", "typical_values": ["Released"]},
+        {"column": "InvoiceDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfProjectAM"
+      ],
+      "display_name": "Project Billing Invoices"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjBillingRevenueAM",
+      "description": "Project revenue recognition records including revenue amounts, events, and accounting details.",
+      "columns": [
+        {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "description": "Project number.", "folder": "Project"},
+        {"name": "ProjectName", "display_name": "Project Name", "data_type": "VARCHAR", "description": "Project name.", "folder": "Project"},
+        {"name": "RevenueAmount", "display_name": "Revenue Amount", "data_type": "NUMBER", "description": "Recognized revenue amount.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Revenue currency.", "folder": "Amounts"},
+        {"name": "RevenueDate", "display_name": "Revenue Date", "data_type": "DATE", "description": "Revenue recognition date.", "folder": "Dates"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Accounting period.", "folder": "Period"},
+        {"name": "EventTypeName", "display_name": "Event Type", "data_type": "VARCHAR", "description": "Revenue event type.", "folder": "Revenue"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "ProjectNumber", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfProjectAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PjBillingInvoiceAM"
+      ],
+      "display_name": "Project Billing Revenue"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjBudgetAM",
+      "description": "Project budget records including original budget, revised budget, and variance tracking.",
+      "columns": [
+        {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "description": "Project number.", "folder": "Project"},
+        {"name": "ProjectName", "display_name": "Project Name", "data_type": "VARCHAR", "description": "Project name.", "folder": "Project"},
+        {"name": "BudgetTypeName", "display_name": "Budget Type", "data_type": "VARCHAR", "description": "Budget type: Cost, Revenue.", "folder": "Budget"},
+        {"name": "BudgetVersionName", "display_name": "Budget Version", "data_type": "VARCHAR", "description": "Budget version name.", "folder": "Budget"},
+        {"name": "OriginalBudgetAmount", "display_name": "Original Budget", "data_type": "NUMBER", "description": "Original budget amount.", "folder": "Amounts"},
+        {"name": "RevisedBudgetAmount", "display_name": "Revised Budget", "data_type": "NUMBER", "description": "Current revised budget.", "folder": "Amounts"},
+        {"name": "ActualAmount", "display_name": "Actual Amount", "data_type": "NUMBER", "description": "Actual cost/revenue to date.", "folder": "Amounts"},
+        {"name": "VarianceAmount", "display_name": "Variance", "data_type": "NUMBER", "description": "Budget vs actual variance.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Budget currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "BudgetTypeName", "operator": "=", "typical_values": ["Cost"]},
+        {"column": "ProjectNumber", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfProjectAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfExpenditureAM"
+      ],
+      "display_name": "Project Budgets"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjForecastAM",
+      "description": "Project cost and revenue forecasts including estimate at completion and estimate to complete.",
+      "columns": [
+        {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "description": "Project number.", "folder": "Project"},
+        {"name": "ProjectName", "display_name": "Project Name", "data_type": "VARCHAR", "description": "Project name.", "folder": "Project"},
+        {"name": "ForecastTypeName", "display_name": "Forecast Type", "data_type": "VARCHAR", "description": "Forecast type: Cost, Revenue.", "folder": "Forecast"},
+        {"name": "EstimateAtCompletion", "display_name": "EAC", "data_type": "NUMBER", "description": "Estimate at completion.", "folder": "Amounts"},
+        {"name": "EstimateToComplete", "display_name": "ETC", "data_type": "NUMBER", "description": "Estimate to complete.", "folder": "Amounts"},
+        {"name": "ActualToDate", "display_name": "Actual to Date", "data_type": "NUMBER", "description": "Actual cost/revenue to date.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Forecast currency.", "folder": "Amounts"},
+        {"name": "ForecastVersionDate", "display_name": "Forecast Version Date", "data_type": "DATE", "description": "Date of the forecast version.", "folder": "Dates"}
+      ],
+      "common_filters": [
+        {"column": "ForecastTypeName", "operator": "=", "typical_values": ["Cost"]},
+        {"column": "ProjectNumber", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfProjectAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PjBudgetAM"
+      ],
+      "display_name": "Project Forecasts"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PjExpenditurePerformanceAM",
+      "description": "Expenditure item performance metrics comparing actual costs to budgets and forecasts by task.",
+      "columns": [
+        {"name": "ProjectNumber", "display_name": "Project Number", "data_type": "VARCHAR", "description": "Project number.", "folder": "Project"},
+        {"name": "TaskNumber", "display_name": "Task Number", "data_type": "VARCHAR", "description": "Task number.", "folder": "Task"},
+        {"name": "TaskName", "display_name": "Task Name", "data_type": "VARCHAR", "description": "Task name.", "folder": "Task"},
+        {"name": "ExpenditureType", "display_name": "Expenditure Type", "data_type": "VARCHAR", "description": "Classification (Labor, Materials, etc.).", "folder": "Expenditure"},
+        {"name": "BudgetedAmount", "display_name": "Budgeted Amount", "data_type": "NUMBER", "description": "Budgeted amount for the task.", "folder": "Amounts"},
+        {"name": "ActualAmount", "display_name": "Actual Amount", "data_type": "NUMBER", "description": "Actual expenditure amount.", "folder": "Amounts"},
+        {"name": "CommittedAmount", "display_name": "Committed Amount", "data_type": "NUMBER", "description": "Committed (encumbered) amount.", "folder": "Amounts"},
+        {"name": "VarianceAmount", "display_name": "Variance", "data_type": "NUMBER", "description": "Budget vs actual variance.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Transaction currency.", "folder": "Amounts"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Accounting period.", "folder": "Period"}
+      ],
+      "common_filters": [
+        {"column": "ProjectNumber", "operator": "=", "typical_values": []},
+        {"column": "PeriodName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PjfExpenditureAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PjBudgetAM"
+      ],
+      "display_name": "Expenditure Item Performance"
     }
   ]
 }

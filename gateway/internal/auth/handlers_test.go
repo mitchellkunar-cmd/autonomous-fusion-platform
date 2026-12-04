@@ -2,16 +2,15 @@ package auth
 
 import (
 	"encoding/json"
-	"io"
-	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 )
 
-func testHandler() (*KeyHandler, *KeyStore) {
-	ks := NewKeyStore(slog.New(slog.NewJSONHandler(io.Discard, nil)))
+func testHandler(t *testing.T) (*KeyHandler, *KeyStore) {
+	t.Helper()
+	ks := testKeyStore(t)
 	return NewKeyHandler(ks), ks
 }
 
@@ -20,7 +19,7 @@ func testHandler() (*KeyHandler, *KeyStore) {
 // ---------------------------------------------------------------------------
 
 func TestHandleCreate_Success(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodPost, "/v1/admin/keys", strings.NewReader(`{"name":"test-key","admin":false}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -49,7 +48,7 @@ func TestHandleCreate_Success(t *testing.T) {
 }
 
 func TestHandleCreate_AdminKey(t *testing.T) {
-	h, ks := testHandler()
+	h, ks := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodPost, "/v1/admin/keys", strings.NewReader(`{"name":"admin-key","admin":true}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -78,7 +77,7 @@ func TestHandleCreate_AdminKey(t *testing.T) {
 }
 
 func TestHandleCreate_MissingName(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodPost, "/v1/admin/keys", strings.NewReader(`{"admin":false}`))
 	req.Header.Set("Content-Type", "application/json")
@@ -91,7 +90,7 @@ func TestHandleCreate_MissingName(t *testing.T) {
 }
 
 func TestHandleCreate_InvalidJSON(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodPost, "/v1/admin/keys", strings.NewReader(`{broken`))
 	req.Header.Set("Content-Type", "application/json")
@@ -108,7 +107,7 @@ func TestHandleCreate_InvalidJSON(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestHandleList_ReturnsKeys(t *testing.T) {
-	h, ks := testHandler()
+	h, ks := testHandler(t)
 	ks.GenerateKey("key1", false)
 	ks.GenerateKey("key2", true)
 	ks.GenerateKey("key3", false)
@@ -132,7 +131,7 @@ func TestHandleList_ReturnsKeys(t *testing.T) {
 }
 
 func TestHandleList_NoPlaintextInResponse(t *testing.T) {
-	h, ks := testHandler()
+	h, ks := testHandler(t)
 	plaintext, _, _ := ks.GenerateKey("test", false)
 
 	req := httptest.NewRequest(http.MethodGet, "/v1/admin/keys", nil)
@@ -149,7 +148,7 @@ func TestHandleList_NoPlaintextInResponse(t *testing.T) {
 }
 
 func TestHandleList_Empty(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodGet, "/v1/admin/keys", nil)
 	w := httptest.NewRecorder()
@@ -174,7 +173,7 @@ func TestHandleList_Empty(t *testing.T) {
 // ---------------------------------------------------------------------------
 
 func TestHandleRevoke_Success(t *testing.T) {
-	h, ks := testHandler()
+	h, ks := testHandler(t)
 	_, key, _ := ks.GenerateKey("test", false)
 
 	req := httptest.NewRequest(http.MethodDelete, "/v1/admin/keys/"+key.ID, nil)
@@ -194,7 +193,7 @@ func TestHandleRevoke_Success(t *testing.T) {
 }
 
 func TestHandleRevoke_NotFound(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodDelete, "/v1/admin/keys/nonexistent", nil)
 	req.SetPathValue("id", "nonexistent")
@@ -207,7 +206,7 @@ func TestHandleRevoke_NotFound(t *testing.T) {
 }
 
 func TestHandleRevoke_MissingID(t *testing.T) {
-	h, _ := testHandler()
+	h, _ := testHandler(t)
 
 	req := httptest.NewRequest(http.MethodDelete, "/v1/admin/keys/", nil)
 	// Don't set path value — simulate missing ID

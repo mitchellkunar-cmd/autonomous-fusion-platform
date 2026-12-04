@@ -209,7 +209,15 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				fmt.Sprintf("request denied by policy %q: %s", decision.DenyPolicy, strings.Join(decision.Reasons, "; ")))
 			return
 		} else {
-			policyResult = "passed"
+			if len(decision.Warnings) > 0 {
+				policyResult = "passed_with_warnings"
+				p.logger.Warn("policy warnings (sanitize-and-forward)",
+					"session_id", session.ID,
+					"warnings", decision.Warnings,
+				)
+			} else {
+				policyResult = "passed"
+			}
 		}
 	}
 

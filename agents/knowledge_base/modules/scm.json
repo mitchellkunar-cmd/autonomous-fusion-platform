@@ -366,6 +366,144 @@
       ],
       "id": "oracle.apps.fscm.model.analytics.applicationModule.CstItemCostAM",
       "display_name": "Item Costing"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.InvTransactionAM",
+      "description": "Inventory transaction history including receipts, issues, transfers, and adjustments.",
+      "columns": [
+        {"name": "TransactionId", "display_name": "Transaction ID", "data_type": "NUMBER", "description": "Unique transaction identifier.", "folder": "Transaction"},
+        {"name": "TransactionTypeName", "display_name": "Transaction Type", "data_type": "VARCHAR", "description": "Type of inventory transaction.", "folder": "Transaction"},
+        {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "description": "Item number.", "folder": "Item"},
+        {"name": "TransactionQuantity", "display_name": "Transaction Quantity", "data_type": "NUMBER", "description": "Quantity transacted.", "folder": "Quantities"},
+        {"name": "TransactionUOM", "display_name": "Transaction UOM", "data_type": "VARCHAR", "description": "Unit of measure.", "folder": "Quantities"},
+        {"name": "TransactionDate", "display_name": "Transaction Date", "data_type": "DATE", "description": "Date of transaction.", "folder": "Dates"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Inventory organization.", "folder": "Organization"},
+        {"name": "SubinventoryCode", "display_name": "Subinventory Code", "data_type": "VARCHAR", "description": "Subinventory.", "folder": "Organization"},
+        {"name": "TransactionCost", "display_name": "Transaction Cost", "data_type": "NUMBER", "description": "Cost of the transaction.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "TransactionDate", "operator": "BETWEEN", "typical_values": []},
+        {"column": "OrganizationName", "operator": "=", "typical_values": []},
+        {"column": "TransactionTypeName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "display_name": "Inventory Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.InvAbcClassAM",
+      "description": "Inventory ABC classification analysis ranking items by value, usage, or margin contribution.",
+      "columns": [
+        {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "description": "Item number.", "folder": "Item"},
+        {"name": "ItemDescription", "display_name": "Item Description", "data_type": "VARCHAR", "description": "Item description.", "folder": "Item"},
+        {"name": "AbcClassName", "display_name": "ABC Class", "data_type": "VARCHAR", "description": "ABC classification: A, B, or C.", "folder": "Classification"},
+        {"name": "ClassificationSetName", "display_name": "Classification Set", "data_type": "VARCHAR", "description": "ABC classification set name.", "folder": "Classification"},
+        {"name": "AnnualValue", "display_name": "Annual Value", "data_type": "NUMBER", "description": "Annual usage value.", "folder": "Amounts"},
+        {"name": "CumulativePercent", "display_name": "Cumulative Percent", "data_type": "NUMBER", "description": "Cumulative percentage of total value.", "folder": "Amounts"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Inventory organization.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "AbcClassName", "operator": "=", "typical_values": ["A"]},
+        {"column": "OrganizationName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "display_name": "Inventory ABC Classification"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.RcvPurchaseReceiptAM",
+      "description": "Purchase receipt transactions showing goods received against purchase orders.",
+      "columns": [
+        {"name": "ReceiptNumber", "display_name": "Receipt Number", "data_type": "VARCHAR", "description": "Receipt document number.", "folder": "Receipt"},
+        {"name": "PONumber", "display_name": "PO Number", "data_type": "VARCHAR", "description": "Associated purchase order number.", "folder": "Purchase Order"},
+        {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "description": "Item received.", "folder": "Item"},
+        {"name": "QuantityReceived", "display_name": "Quantity Received", "data_type": "NUMBER", "description": "Quantity received.", "folder": "Quantities"},
+        {"name": "QuantityOrdered", "display_name": "Quantity Ordered", "data_type": "NUMBER", "description": "Original ordered quantity.", "folder": "Quantities"},
+        {"name": "ReceiptDate", "display_name": "Receipt Date", "data_type": "DATE", "description": "Date goods were received.", "folder": "Dates"},
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier name.", "folder": "Supplier"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Receiving organization.", "folder": "Organization"},
+        {"name": "ReceiptStatus", "display_name": "Receipt Status", "data_type": "VARCHAR", "description": "Status: Received, Delivered, Returned.", "folder": "Receipt"}
+      ],
+      "common_filters": [
+        {"column": "ReceiptDate", "operator": "BETWEEN", "typical_values": []},
+        {"column": "OrganizationName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.InvOnhandQuantityAM"
+      ],
+      "display_name": "Purchase Receipts"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.RcvTransactionAM",
+      "description": "Receiving transaction details including routing, inspection, and delivery to inventory.",
+      "columns": [
+        {"name": "TransactionId", "display_name": "Transaction ID", "data_type": "NUMBER", "description": "Receiving transaction ID.", "folder": "Transaction"},
+        {"name": "TransactionType", "display_name": "Transaction Type", "data_type": "VARCHAR", "description": "Type: Receive, Deliver, Return to Vendor, Correct.", "folder": "Transaction"},
+        {"name": "ReceiptNumber", "display_name": "Receipt Number", "data_type": "VARCHAR", "description": "Receipt number.", "folder": "Receipt"},
+        {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "description": "Item number.", "folder": "Item"},
+        {"name": "Quantity", "display_name": "Quantity", "data_type": "NUMBER", "description": "Transaction quantity.", "folder": "Quantities"},
+        {"name": "TransactionDate", "display_name": "Transaction Date", "data_type": "DATE", "description": "Transaction date.", "folder": "Dates"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Organization.", "folder": "Organization"},
+        {"name": "DestinationType", "display_name": "Destination Type", "data_type": "VARCHAR", "description": "Destination: Inventory, Expense, Inspection.", "folder": "Transaction"}
+      ],
+      "common_filters": [
+        {"column": "TransactionDate", "operator": "BETWEEN", "typical_values": []},
+        {"column": "TransactionType", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.RcvPurchaseReceiptAM"
+      ],
+      "display_name": "Receiving Transactions"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.CstCogsMarginAM",
+      "description": "COGS and gross margin analysis by item, customer, and period for profitability reporting.",
+      "columns": [
+        {"name": "ItemNumber", "display_name": "Item Number", "data_type": "VARCHAR", "description": "Item number.", "folder": "Item"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Customer name.", "folder": "Customer"},
+        {"name": "Revenue", "display_name": "Revenue", "data_type": "NUMBER", "description": "Revenue amount.", "folder": "Amounts"},
+        {"name": "COGS", "display_name": "COGS", "data_type": "NUMBER", "description": "Cost of goods sold.", "folder": "Amounts"},
+        {"name": "GrossMargin", "display_name": "Gross Margin", "data_type": "NUMBER", "description": "Gross margin (Revenue - COGS).", "folder": "Amounts"},
+        {"name": "GrossMarginPercent", "display_name": "Gross Margin %", "data_type": "NUMBER", "description": "Gross margin percentage.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Currency.", "folder": "Amounts"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Accounting period.", "folder": "Period"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Organization.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "OrganizationName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.CstItemCostAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.DooOrderHeaderAM"
+      ],
+      "display_name": "COGS and Gross Margin"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PimStructureAM",
+      "description": "Product structures (Bill of Materials) showing parent-child component relationships and quantities.",
+      "columns": [
+        {"name": "ParentItemNumber", "display_name": "Parent Item Number", "data_type": "VARCHAR", "description": "Parent assembly item.", "folder": "Structure"},
+        {"name": "ComponentItemNumber", "display_name": "Component Item Number", "data_type": "VARCHAR", "description": "Component item.", "folder": "Structure"},
+        {"name": "ComponentDescription", "display_name": "Component Description", "data_type": "VARCHAR", "description": "Component item description.", "folder": "Structure"},
+        {"name": "ComponentQuantity", "display_name": "Component Quantity", "data_type": "NUMBER", "description": "Quantity per assembly.", "folder": "Quantities"},
+        {"name": "UOM", "display_name": "UOM", "data_type": "VARCHAR", "description": "Unit of measure.", "folder": "Quantities"},
+        {"name": "StructureName", "display_name": "Structure Name", "data_type": "VARCHAR", "description": "BOM structure name.", "folder": "Structure"},
+        {"name": "EffectiveDate", "display_name": "Effective Date", "data_type": "DATE", "description": "Effective date of the component.", "folder": "Dates"},
+        {"name": "OrganizationName", "display_name": "Organization Name", "data_type": "VARCHAR", "description": "Organization.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "ParentItemNumber", "operator": "=", "typical_values": []},
+        {"column": "OrganizationName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.WieWorkOrderAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.CstItemCostAM"
+      ],
+      "display_name": "Product Structures (BOM)"
     }
   ]
 }

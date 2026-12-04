@@ -1,0 +1,143 @@
+{
+  "module": "hcm_payroll",
+  "display_name": "HCM - Payroll",
+  "tasks": [
+    {
+      "task_id": "PAY_PAYROLL",
+      "task_name": "Manage Payrolls",
+      "fsm_path": "Setup and Maintenance > Payroll > Manage Payrolls",
+      "description": "Creates payroll definitions that control payroll frequency, processing rules, and calendar",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/payrolls",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PayrollName", "type": "string", "description": "Name of the payroll definition", "max_length": 100},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group for the payroll", "max_length": 240},
+        {"name": "PeriodType", "type": "string", "description": "Payroll period type: Weekly, Biweekly, Semimonthly, Monthly"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the payroll is effective"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the payroll", "max_length": 240},
+        {"name": "ConsolidationSetName", "type": "string", "description": "Consolidation set for combining payroll results"},
+        {"name": "DefaultPaymentMethodCode", "type": "string", "description": "Default payment method for the payroll"},
+        {"name": "CutOffDays", "type": "integer", "description": "Number of days before period end for processing cutoff"}
+      ],
+      "valid_values": {
+        "PeriodType": ["Weekly", "Biweekly", "Semimonthly", "Monthly", "Quarterly", "Annual"]
+      },
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "PAY_ELEMENT",
+      "task_name": "Manage Elements",
+      "fsm_path": "Setup and Maintenance > Payroll > Manage Elements",
+      "description": "Creates payroll elements that represent earnings, deductions, or tax components",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/elements",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ElementName", "type": "string", "description": "Name of the payroll element", "max_length": 80},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group", "max_length": 240},
+        {"name": "ClassificationName", "type": "string", "description": "Element classification (e.g., Standard Earnings, Voluntary Deductions)"},
+        {"name": "CategoryName", "type": "string", "description": "Element category within the classification"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Date from which the element is effective"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the element", "max_length": 240},
+        {"name": "ReportingName", "type": "string", "description": "Name displayed on payroll reports", "max_length": 80},
+        {"name": "ProcessingType", "type": "string", "description": "Processing type: Recurring or Nonrecurring"},
+        {"name": "RecurringFlag", "type": "boolean", "description": "Whether the element recurs each period", "default": true}
+      ],
+      "valid_values": {
+        "ProcessingType": ["Recurring", "Nonrecurring"]
+      },
+      "dependencies": [],
+      "sequence_order": 15
+    },
+    {
+      "task_id": "PAY_REL",
+      "task_name": "Manage Payroll Relationships",
+      "fsm_path": "My Client Groups > Payroll > Manage Payroll Relationships",
+      "description": "Creates payroll relationships that link workers to payroll definitions for processing",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/payrollRelationships",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker to assign payroll relationship"},
+        {"name": "PayrollName", "type": "string", "description": "Name of the payroll definition", "max_length": 100},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective start date of the payroll relationship"}
+      ],
+      "optional_params": [
+        {"name": "PaymentMethodCode", "type": "string", "description": "Payment method override for this worker"},
+        {"name": "TaxReportingUnitName", "type": "string", "description": "Tax reporting unit for the relationship"}
+      ],
+      "valid_values": {},
+      "dependencies": ["PAY_PAYROLL"],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "PAY_CALC",
+      "task_name": "Manage Calculation Cards",
+      "fsm_path": "My Client Groups > Payroll > Manage Calculation Cards",
+      "description": "Creates calculation cards that hold worker-specific tax and deduction details for payroll processing",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/calculationCards",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker"},
+        {"name": "CardName", "type": "string", "description": "Name of the calculation card", "max_length": 80},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group", "max_length": 240},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective start date of the calculation card"}
+      ],
+      "optional_params": [
+        {"name": "DirectiveCardName", "type": "string", "description": "Name of the associated directive card"},
+        {"name": "CalculationCardType", "type": "string", "description": "Type of calculation card (e.g., Tax, Pension)"}
+      ],
+      "valid_values": {},
+      "dependencies": ["PAY_REL"],
+      "sequence_order": 35
+    },
+    {
+      "task_id": "PAY_SAL",
+      "task_name": "Manage Salaries",
+      "fsm_path": "My Client Groups > Compensation > Manage Salaries",
+      "description": "Creates or updates salary records for workers including base pay amount and frequency",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/salaries",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker"},
+        {"name": "SalaryAmount", "type": "number", "description": "Base salary amount"},
+        {"name": "SalaryBasisName", "type": "string", "description": "Salary basis (e.g., Annual Salary, Hourly Rate)", "max_length": 80},
+        {"name": "DateFrom", "type": "date", "description": "Effective start date of the salary"}
+      ],
+      "optional_params": [
+        {"name": "CurrencyCode", "type": "string", "description": "Currency code for the salary amount", "max_length": 3, "default": "USD"},
+        {"name": "AnnualizedSalary", "type": "number", "description": "Annualized salary amount (calculated if not provided)"},
+        {"name": "ActionReasonCode", "type": "string", "description": "Reason for the salary change"}
+      ],
+      "valid_values": {},
+      "dependencies": ["PAY_PAYROLL"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "PAY_COST",
+      "task_name": "Manage Cost Allocations",
+      "fsm_path": "My Client Groups > Payroll > Manage Cost Allocations",
+      "description": "Creates costing rules that allocate payroll costs to GL accounts and cost centers",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/costAllocations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker for the cost allocation"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective start date of the allocation"},
+        {"name": "AllocationPercent", "type": "number", "description": "Percentage of cost to allocate (0-100)"}
+      ],
+      "optional_params": [
+        {"name": "CostingSegment1", "type": "string", "description": "GL segment 1 (typically Company)"},
+        {"name": "CostingSegment2", "type": "string", "description": "GL segment 2 (typically Department/Cost Center)"},
+        {"name": "CostingSegment3", "type": "string", "description": "GL segment 3 (typically Account)"},
+        {"name": "ElementName", "type": "string", "description": "Specific element to allocate (blank for all)"},
+        {"name": "EffectiveEndDate", "type": "date", "description": "Effective end date of the allocation"}
+      ],
+      "valid_values": {},
+      "dependencies": ["PAY_PAYROLL"],
+      "sequence_order": 40
+    }
+  ]
+}

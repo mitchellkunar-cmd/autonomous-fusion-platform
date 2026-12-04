@@ -3,9 +3,13 @@ package tokenmap
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"regexp"
 	"sync"
 	"time"
 )
+
+// maskedPattern matches [MASKED:category:TK_hex] placeholders.
+var maskedPattern = regexp.MustCompile(`\[MASKED:\w+:(TK_[0-9a-f]+)\]`)
 
 // Mapping represents a single token-to-original-value mapping produced by sanitization.
 type Mapping struct {
@@ -58,12 +62,26 @@ func (tm *TokenMap) Restore(token string) (string, bool) {
 	return val, ok
 }
 
-// RestoreAll replaces all tokens in the text with their original values.
+// RestoreAll replaces all [MASKED:category:token] placeholders in the text with their original values.
+// It first tries to match the full placeholder pattern, then falls back to raw token replacement.
 func (tm *TokenMap) RestoreAll(text string) string {
 	tm.mu.RLock()
 	defer tm.mu.RUnlock()
 
-	result := text
+	// First pass: replace full [MASKED:category:TK_xxx] placeholders
+	result := maskedPattern.ReplaceAllStringFunc(text, func(match string) string {
+		subs := maskedPattern.FindStringSubmatch(match)
+		if len(subs) < 2 {
+			return match
+		}
+		token := subs[1]
+		if original, ok := tm.forward[token]; ok {
+			return original
+		}
+		return match
+	})
+
+	// Second pass: replace any remaining bare tokens (defensive)
 	for token, original := range tm.forward {
 		for {
 			i := findIndex(result, token)

@@ -581,12 +581,14 @@ func setupTestProxyWithPolicy(t *testing.T, handler http.HandlerFunc) *Proxy {
 }
 
 // ---------------------------------------------------------------------------
-// Policy: prod credentials blocked with 403
+// Policy: prod credentials now sanitize-and-forward (warn, not block)
 // ---------------------------------------------------------------------------
 
-func TestServeHTTP_PolicyDenyProdCredentials(t *testing.T) {
+func TestServeHTTP_PolicyWarnProdCredentials(t *testing.T) {
 	p := setupTestProxyWithPolicy(t, func(w http.ResponseWriter, r *http.Request) {
-		t.Error("should not reach upstream when policy denies")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		w.Write([]byte(anthropicResponse("Migration guide for production databases.")))
 	})
 
 	reqBody := `{
@@ -598,23 +600,13 @@ func TestServeHTTP_PolicyDenyProdCredentials(t *testing.T) {
 	}`
 
 	w := doRequestWithUser(t, p, http.MethodPost, "/v1/messages", reqBody, "test-user", "developer")
-	if w.Code != http.StatusForbidden {
-		t.Errorf("expected 403, got %d: %s", w.Code, w.Body.String())
-	}
-
-	var resp map[string]interface{}
-	json.Unmarshal(w.Body.Bytes(), &resp)
-	if resp["type"] != "error" {
-		t.Errorf("expected error response, got %v", resp)
-	}
-	errObj, _ := resp["error"].(map[string]interface{})
-	if errObj == nil || errObj["type"] != "policy_error" {
-		t.Errorf("expected policy_error type, got %v", errObj)
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200 (sanitize-and-forward), got %d: %s", w.Code, w.Body.String())
 	}
 }
 
 // ---------------------------------------------------------------------------
-// Policy: over PII limit blocked with 403
+// Policy: over PII limit (>20) blocked with 403
 // ---------------------------------------------------------------------------
 
 func TestServeHTTP_PolicyDenyExcessivePII(t *testing.T) {
@@ -622,12 +614,12 @@ func TestServeHTTP_PolicyDenyExcessivePII(t *testing.T) {
 		t.Error("should not reach upstream when policy denies")
 	})
 
-	// 6 SSNs in one prompt should trigger max_pii_per_request
+	// 21+ SSNs in one prompt should trigger max_pii_per_request (limit=20)
 	reqBody := `{
 		"model": "claude-sonnet-4-20250514",
 		"max_tokens": 1024,
 		"messages": [
-			{"role": "user", "content": "Process SSNs 123-45-6789, 234-56-7890, 345-67-8901, 456-78-9012, 567-89-0123, 678-90-1234"}
+			{"role": "user", "content": "Process SSNs 123-45-6789, 234-56-7890, 345-67-8901, 456-78-9012, 567-89-0123, 678-90-1234, 789-01-2345, 890-12-3456, 901-23-4567, 012-34-5678, 111-22-3333, 222-33-4444, 333-44-5555, 444-55-6666, 555-66-7777, 666-77-8888, 777-88-9999, 888-99-0000, 999-00-1111, 100-20-3040, 200-30-4050"}
 		]
 	}`
 
@@ -663,12 +655,14 @@ func TestServeHTTP_PolicyAllowCleanPrompt(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// Policy: security review flagged
+// Policy: security review now sanitize-and-forward (warn, not block)
 // ---------------------------------------------------------------------------
 
-func TestServeHTTP_PolicyDenySecurityReview(t *testing.T) {
+func TestServeHTTP_PolicyWarnSecurityReview(t *testing.T) {
 	p := setupTestProxyWithPolicy(t, func(w http.ResponseWriter, r *http.Request) {
-		t.Error("should not reach upstream when policy denies")
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(200)
+		w.Write([]byte(anthropicResponse("GRANT statement explained.")))
 	})
 
 	reqBody := `{
@@ -680,7 +674,7 @@ func TestServeHTTP_PolicyDenySecurityReview(t *testing.T) {
 	}`
 
 	w := doRequestWithUser(t, p, http.MethodPost, "/v1/messages", reqBody, "test-user", "developer")
-	if w.Code != http.StatusForbidden {
-		t.Errorf("expected 403, got %d: %s", w.Code, w.Body.String())
+	if w.Code != http.StatusOK {
+		t.Errorf("expected 200 (sanitize-and-forward), got %d: %s", w.Code, w.Body.String())
 	}
 }

@@ -2,6 +2,7 @@ package auth
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -126,11 +127,5 @@ func UserFromContext(ctx context.Context) *User {
 func writeJSON(w http.ResponseWriter, status int, v interface{}) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	// Simple manual encoding for error responses to avoid import cycle
-	if m, ok := v.(map[string]string); ok {
-		if errMsg, exists := m["error"]; exists {
-			w.Write([]byte(`{"error":"` + errMsg + `"}`))
-			return
-		}
-	}
+	json.NewEncoder(w).Encode(v)
 }

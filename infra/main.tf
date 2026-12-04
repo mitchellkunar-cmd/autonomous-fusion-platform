@@ -69,14 +69,14 @@ module "compute" {
 module "database" {
   source = "./modules/database"
 
-  compartment_ocid          = var.compartment_ocid
-  db_name                   = var.db_name
-  cpu_core_count            = var.db_cpu_core_count
-  data_storage_size_in_tbs  = var.db_data_storage_size_in_tbs
-  subnet_id                 = module.network.private_subnet_id
-  environment               = var.environment
-  project_name              = var.project_name
-  tags                      = local.common_tags
+  compartment_ocid         = var.compartment_ocid
+  db_name                  = var.db_name
+  cpu_core_count           = var.db_cpu_core_count
+  data_storage_size_in_tbs = var.db_data_storage_size_in_tbs
+  subnet_id                = module.network.private_subnet_id
+  environment              = var.environment
+  project_name             = var.project_name
+  tags                     = local.common_tags
 
   depends_on = [module.network]
 }
@@ -94,6 +94,30 @@ module "cache" {
   environment      = var.environment
   project_name     = var.project_name
   tags             = local.common_tags
+
+  depends_on = [module.network]
+}
+
+# -----------------------------------------------------------------------------
+# OKE Module - Container Engine for Kubernetes
+# -----------------------------------------------------------------------------
+module "oke" {
+  source = "./modules/oke"
+
+  compartment_ocid   = var.compartment_ocid
+  vcn_id             = module.network.vcn_id
+  public_subnet_id   = module.network.public_subnet_id
+  private_subnet_id  = module.network.private_subnet_id
+  kubernetes_version = var.kubernetes_version
+  node_shape         = var.oke_node_shape
+  node_ocpus         = var.oke_node_ocpus
+  node_memory_in_gbs = var.oke_node_memory_in_gbs
+  node_count         = var.oke_node_count
+  node_image_id      = var.oke_node_image_id
+  ssh_public_key     = var.ssh_public_key
+  environment        = var.environment
+  project_name       = var.project_name
+  tags               = local.common_tags
 
   depends_on = [module.network]
 }

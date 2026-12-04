@@ -2,7 +2,7 @@
  * Unified API exports.
  *
  * Usage:
- *   import { getHealth, runFbdi, streamJob } from "@/lib/api";
+ *   import { getHealth, runFbdi, pollJob } from "@/lib/api";
  */
 
 export * from "./gateway";

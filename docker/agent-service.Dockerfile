@@ -5,7 +5,7 @@ WORKDIR /app
 # Install dependencies first for layer caching
 COPY agents/pyproject.toml .
 RUN pip install --no-cache-dir -e "." 2>/dev/null || \
-    pip install --no-cache-dir httpx pydantic pydantic-settings filelock rich fastapi uvicorn
+    pip install --no-cache-dir httpx pydantic pydantic-settings filelock rich fastapi "uvicorn[standard]" openpyxl
 
 # Copy agent source code
 COPY agents/ .

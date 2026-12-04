@@ -30,8 +30,8 @@ resource "oci_objectstorage_bucket" "audit_logs" {
 # Lifecycle Policy - Move old logs to Archive after 90 days, delete after 365
 # -----------------------------------------------------------------------------
 resource "oci_objectstorage_object_lifecycle_policy" "audit_lifecycle" {
-  namespace  = var.namespace
-  bucket     = oci_objectstorage_bucket.audit_logs.name
+  namespace = var.namespace
+  bucket    = oci_objectstorage_bucket.audit_logs.name
 
   rules {
     name        = "archive-old-logs"

@@ -11,11 +11,11 @@ resource "oci_database_autonomous_database" "main" {
   db_name        = replace("${var.db_name}${var.environment}", "-", "")
 
   # Serverless deployment with JSON workload type
-  db_workload                = "AJD"
-  is_dedicated               = false
-  cpu_core_count             = var.cpu_core_count
-  data_storage_size_in_tbs   = var.data_storage_size_in_tbs
-  is_auto_scaling_enabled    = true
+  db_workload                         = "AJD"
+  is_dedicated                        = false
+  cpu_core_count                      = var.cpu_core_count
+  data_storage_size_in_tbs            = var.data_storage_size_in_tbs
+  is_auto_scaling_enabled             = true
   is_auto_scaling_for_storage_enabled = true
 
   # Private endpoint configuration

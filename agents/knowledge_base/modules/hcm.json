@@ -467,6 +467,243 @@
       "related_subject_areas": [],
       "id": "oracle.apps.hcm.model.analytics.applicationModule.RecruitingAM",
       "display_name": "Recruiting"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmCompensationAM",
+      "description": "Individual compensation details including salary, allowances, and total compensation by worker.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "ComponentName", "display_name": "Component Name", "data_type": "VARCHAR", "description": "Compensation component (e.g., Base Salary, Bonus).", "folder": "Compensation"},
+        {"name": "Amount", "display_name": "Amount", "data_type": "NUMBER", "description": "Compensation amount.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Currency of the compensation.", "folder": "Amounts"},
+        {"name": "Frequency", "display_name": "Frequency", "data_type": "VARCHAR", "description": "Payment frequency (Annual, Monthly).", "folder": "Compensation"},
+        {"name": "EffectiveDate", "display_name": "Effective Date", "data_type": "DATE", "description": "Date the compensation is effective.", "folder": "Dates"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "EffectiveDate", "operator": "BETWEEN", "typical_values": []},
+        {"column": "DepartmentName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Individual Compensation"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmSalaryAM",
+      "description": "Salary details including base salary, salary basis, and historical salary changes.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "SalaryAmount", "display_name": "Salary Amount", "data_type": "NUMBER", "description": "Current salary amount.", "folder": "Amounts"},
+        {"name": "AnnualizedSalary", "display_name": "Annualized Salary", "data_type": "NUMBER", "description": "Annualized salary figure.", "folder": "Amounts"},
+        {"name": "SalaryBasisName", "display_name": "Salary Basis", "data_type": "VARCHAR", "description": "Salary basis (Annual, Hourly, Monthly).", "folder": "Salary"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Salary currency.", "folder": "Amounts"},
+        {"name": "DateFrom", "display_name": "Date From", "data_type": "DATE", "description": "Salary effective start date.", "folder": "Dates"},
+        {"name": "ActionReasonCode", "display_name": "Action Reason", "data_type": "VARCHAR", "description": "Reason for salary change.", "folder": "Salary"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "DateFrom", "operator": "BETWEEN", "typical_values": []},
+        {"column": "DepartmentName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.HcmCompensationAM",
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Salary Details"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmBenefitsEnrollmentAM",
+      "description": "Benefits enrollment records including plan selections, coverage levels, and dependent information.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "BenefitPlanName", "display_name": "Benefit Plan Name", "data_type": "VARCHAR", "description": "Name of the benefit plan.", "folder": "Benefits"},
+        {"name": "BenefitPlanType", "display_name": "Benefit Plan Type", "data_type": "VARCHAR", "description": "Type: Medical, Dental, Vision, Life, Disability.", "folder": "Benefits"},
+        {"name": "CoverageLevel", "display_name": "Coverage Level", "data_type": "VARCHAR", "description": "Coverage level: Employee Only, Employee + Spouse, Family.", "folder": "Benefits"},
+        {"name": "EmployeeCost", "display_name": "Employee Cost", "data_type": "NUMBER", "description": "Employee contribution per period.", "folder": "Amounts"},
+        {"name": "EmployerCost", "display_name": "Employer Cost", "data_type": "NUMBER", "description": "Employer contribution per period.", "folder": "Amounts"},
+        {"name": "EnrollmentStartDate", "display_name": "Enrollment Start Date", "data_type": "DATE", "description": "Coverage start date.", "folder": "Dates"},
+        {"name": "EnrollmentStatus", "display_name": "Enrollment Status", "data_type": "VARCHAR", "description": "Status: Active, Pending, Terminated.", "folder": "Benefits"}
+      ],
+      "common_filters": [
+        {"column": "EnrollmentStatus", "operator": "=", "typical_values": ["Active"]},
+        {"column": "BenefitPlanType", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Benefits Enrollments"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmPayrollBalanceAM",
+      "description": "Payroll balance accumulations by worker, element, and period for year-to-date and period-to-date tracking.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "ElementName", "display_name": "Element Name", "data_type": "VARCHAR", "description": "Payroll element name.", "folder": "Element"},
+        {"name": "BalanceName", "display_name": "Balance Name", "data_type": "VARCHAR", "description": "Name of the payroll balance.", "folder": "Balance"},
+        {"name": "YearToDateAmount", "display_name": "Year to Date Amount", "data_type": "NUMBER", "description": "Cumulative YTD balance.", "folder": "Amounts"},
+        {"name": "PeriodToDateAmount", "display_name": "Period to Date Amount", "data_type": "NUMBER", "description": "Period-to-date balance.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Balance currency.", "folder": "Amounts"},
+        {"name": "PayrollName", "display_name": "Payroll Name", "data_type": "VARCHAR", "description": "Payroll definition name.", "folder": "Payroll"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Payroll period.", "folder": "Payroll"}
+      ],
+      "common_filters": [
+        {"column": "PayrollName", "operator": "=", "typical_values": []},
+        {"column": "PeriodName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.PayrollResultsAM"
+      ],
+      "display_name": "Payroll Balances"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmPayrollRunResultAM",
+      "description": "Detailed payroll run results showing element-level calculations per worker per payroll run.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "PayrollName", "display_name": "Payroll Name", "data_type": "VARCHAR", "description": "Payroll definition.", "folder": "Payroll"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Payroll period.", "folder": "Payroll"},
+        {"name": "ElementName", "display_name": "Element Name", "data_type": "VARCHAR", "description": "Payroll element.", "folder": "Element"},
+        {"name": "ElementClassification", "display_name": "Element Classification", "data_type": "VARCHAR", "description": "EARNINGS, DEDUCTIONS, TAXES, EMPLOYER_CHARGES.", "folder": "Element"},
+        {"name": "RunResultAmount", "display_name": "Run Result Amount", "data_type": "NUMBER", "description": "Calculated amount for this element run.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Result currency.", "folder": "Amounts"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"},
+        {"name": "RunType", "display_name": "Run Type", "data_type": "VARCHAR", "description": "Regular, Supplemental, QuickPay.", "folder": "Payroll"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "ElementClassification", "operator": "=", "typical_values": []},
+        {"column": "PayrollName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.PayrollResultsAM",
+        "oracle.apps.hcm.model.analytics.applicationModule.HcmPayrollBalanceAM"
+      ],
+      "display_name": "Payroll Run Results"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmAbsenceAM",
+      "description": "Absence management analytics including absence trends, balances, and accrual tracking.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "AbsenceType", "display_name": "Absence Type", "data_type": "VARCHAR", "description": "Type of absence.", "folder": "Absence"},
+        {"name": "AbsencePlanName", "display_name": "Absence Plan Name", "data_type": "VARCHAR", "description": "Absence plan name.", "folder": "Absence"},
+        {"name": "AccruedBalance", "display_name": "Accrued Balance", "data_type": "NUMBER", "description": "Current accrued absence balance.", "folder": "Balance"},
+        {"name": "UsedBalance", "display_name": "Used Balance", "data_type": "NUMBER", "description": "Absence units consumed.", "folder": "Balance"},
+        {"name": "RemainingBalance", "display_name": "Remaining Balance", "data_type": "NUMBER", "description": "Available absence units.", "folder": "Balance"},
+        {"name": "UnitOfMeasure", "display_name": "Unit of Measure", "data_type": "VARCHAR", "description": "Absence measurement unit (DAYS, HOURS).", "folder": "Balance"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "AbsenceType", "operator": "=", "typical_values": []},
+        {"column": "DepartmentName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.AbsenceManagementAM",
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Absence Management"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmTimecardAM",
+      "description": "Processed time card records showing reported hours, project time, and approval status.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "TimecardPeriod", "display_name": "Timecard Period", "data_type": "VARCHAR", "description": "Time card period description.", "folder": "Timecard"},
+        {"name": "StartDate", "display_name": "Start Date", "data_type": "DATE", "description": "Period start date.", "folder": "Dates"},
+        {"name": "EndDate", "display_name": "End Date", "data_type": "DATE", "description": "Period end date.", "folder": "Dates"},
+        {"name": "ReportedHours", "display_name": "Reported Hours", "data_type": "NUMBER", "description": "Total hours reported.", "folder": "Hours"},
+        {"name": "OvertimeHours", "display_name": "Overtime Hours", "data_type": "NUMBER", "description": "Overtime hours reported.", "folder": "Hours"},
+        {"name": "ApprovalStatus", "display_name": "Approval Status", "data_type": "VARCHAR", "description": "Status: Submitted, Approved, Rejected.", "folder": "Timecard"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "ApprovalStatus", "operator": "=", "typical_values": ["Submitted"]},
+        {"column": "StartDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Processed Time Cards"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmLearningAM",
+      "description": "Learning management records including course enrollments, completions, and compliance tracking.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "CourseName", "display_name": "Course Name", "data_type": "VARCHAR", "description": "Name of the learning course.", "folder": "Learning"},
+        {"name": "CourseType", "display_name": "Course Type", "data_type": "VARCHAR", "description": "Type: Required, Elective, Compliance.", "folder": "Learning"},
+        {"name": "EnrollmentDate", "display_name": "Enrollment Date", "data_type": "DATE", "description": "Date enrolled.", "folder": "Dates"},
+        {"name": "CompletionDate", "display_name": "Completion Date", "data_type": "DATE", "description": "Date completed.", "folder": "Dates"},
+        {"name": "CompletionStatus", "display_name": "Completion Status", "data_type": "VARCHAR", "description": "Status: Enrolled, In Progress, Completed, Expired.", "folder": "Learning"},
+        {"name": "Score", "display_name": "Score", "data_type": "NUMBER", "description": "Assessment score if applicable.", "folder": "Learning"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "CompletionStatus", "operator": "=", "typical_values": ["Enrolled"]},
+        {"column": "CourseType", "operator": "=", "typical_values": ["Compliance"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Learning Records"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmWorkforceCompAM",
+      "description": "Workforce compensation analytics for compensation planning cycles including budgets and allocations.",
+      "columns": [
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Worker person number.", "folder": "Worker"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Worker display name.", "folder": "Worker"},
+        {"name": "PlanName", "display_name": "Plan Name", "data_type": "VARCHAR", "description": "Compensation plan name.", "folder": "Comp Plan"},
+        {"name": "PlanCycleName", "display_name": "Plan Cycle Name", "data_type": "VARCHAR", "description": "Compensation cycle (e.g., 2026 Annual).", "folder": "Comp Plan"},
+        {"name": "CurrentSalary", "display_name": "Current Salary", "data_type": "NUMBER", "description": "Current base salary.", "folder": "Amounts"},
+        {"name": "ProposedSalary", "display_name": "Proposed Salary", "data_type": "NUMBER", "description": "Proposed new salary.", "folder": "Amounts"},
+        {"name": "ChangePercent", "display_name": "Change Percent", "data_type": "NUMBER", "description": "Proposed change percentage.", "folder": "Amounts"},
+        {"name": "BudgetPoolAmount", "display_name": "Budget Pool Amount", "data_type": "NUMBER", "description": "Manager budget pool amount.", "folder": "Budget"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Compensation currency.", "folder": "Amounts"},
+        {"name": "DepartmentName", "display_name": "Department Name", "data_type": "VARCHAR", "description": "Worker's department.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "PlanCycleName", "operator": "=", "typical_values": []},
+        {"column": "DepartmentName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.HcmSalaryAM",
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Workforce Compensation"
+    },
+    {
+      "id": "oracle.apps.hcm.model.analytics.applicationModule.HcmPersonAM",
+      "description": "Person details including demographics, contact information, and legislative data.",
+      "columns": [
+        {"name": "PersonId", "display_name": "Person ID", "data_type": "NUMBER", "description": "Unique person identifier.", "folder": "Person"},
+        {"name": "PersonNumber", "display_name": "Person Number", "data_type": "VARCHAR", "description": "Person number.", "folder": "Person"},
+        {"name": "FirstName", "display_name": "First Name", "data_type": "VARCHAR", "description": "Worker first name.", "folder": "Person"},
+        {"name": "LastName", "display_name": "Last Name", "data_type": "VARCHAR", "description": "Worker last name.", "folder": "Person"},
+        {"name": "DisplayName", "display_name": "Display Name", "data_type": "VARCHAR", "description": "Full display name.", "folder": "Person"},
+        {"name": "EmailAddress", "display_name": "Email Address", "data_type": "VARCHAR", "description": "Primary email.", "folder": "Contact"},
+        {"name": "PhoneNumber", "display_name": "Phone Number", "data_type": "VARCHAR", "description": "Primary phone number.", "folder": "Contact"},
+        {"name": "DateOfBirth", "display_name": "Date of Birth", "data_type": "DATE", "description": "Worker date of birth.", "folder": "Person"},
+        {"name": "NationalIdentifier", "display_name": "National Identifier", "data_type": "VARCHAR", "description": "National ID (e.g., SSN).", "folder": "Legislative"},
+        {"name": "CountryOfBirth", "display_name": "Country of Birth", "data_type": "VARCHAR", "description": "Country of birth.", "folder": "Person"}
+      ],
+      "common_filters": [
+        {"column": "PersonNumber", "operator": "=", "typical_values": []},
+        {"column": "LastName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.hcm.model.analytics.applicationModule.WorkforceManagementAM"
+      ],
+      "display_name": "Person Details"
     }
   ]
 }

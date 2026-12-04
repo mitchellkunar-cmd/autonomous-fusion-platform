@@ -7,19 +7,7 @@ from enum import Enum
 
 from pydantic import BaseModel, Field
 
-
-# ---------------------------------------------------------------------------
-# Connection profile
-# ---------------------------------------------------------------------------
-
-
-class ConnectionProfile(BaseModel):
-    """Oracle Fusion instance connection details."""
-    name: str
-    base_url: str  # e.g. https://fa-xxxx.oraclecloud.com
-    username: str
-    password: str = ""  # optional if using token
-    auth_token: str = ""  # optional bearer token
+from common.schemas import ConnectionProfile  # noqa: F401 — re-exported for backward compat
 
 
 # ---------------------------------------------------------------------------
@@ -134,18 +122,18 @@ class RegressionTest(BaseModel):
     tags: list[str] = []
 
 
-class RegressionSuiteIndex(BaseModel):
-    """Index of available regression test suites."""
-    version: str = "1.0"
-    suites: dict[str, RegressionSuiteEntry] = {}
-
-
 class RegressionSuiteEntry(BaseModel):
     """Entry in the regression suite index."""
     file: str
     display_name: str
     module: str
     test_count: int
+
+
+class RegressionSuiteIndex(BaseModel):
+    """Index of available regression test suites."""
+    version: str = "1.0"
+    suites: dict[str, RegressionSuiteEntry] = {}
 
 
 class RegressionSuiteData(BaseModel):

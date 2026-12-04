@@ -14,7 +14,9 @@ dependencies = [
     "filelock>=3.13,<4.0",
     "rich>=13.7,<14.0",
     "fastapi>=0.111,<1.0",
-    "uvicorn>=0.29,<1.0",
+    "uvicorn[standard]>=0.29,<1.0",
+    "oci>=2.125,<3.0",
+    "openpyxl>=3.1,<4.0",
 ]
 
 [project.optional-dependencies]
@@ -29,7 +31,7 @@ dev = [
 testpaths = ["tests"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["knowledge_base", "otbi_agent", "fbdi_agent", "setup_agent", "test_agent", "api"]
+packages = ["common", "knowledge_base", "otbi_agent", "fbdi_agent", "setup_agent", "test_agent", "api"]
 
 [tool.ruff]
 target-version = "py311"

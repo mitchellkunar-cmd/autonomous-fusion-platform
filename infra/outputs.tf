@@ -33,6 +33,21 @@ output "audit_bucket" {
   value       = module.storage.bucket_name
 }
 
+output "oke_cluster_id" {
+  description = "The OCID of the OKE cluster."
+  value       = module.oke.cluster_id
+}
+
+output "oke_cluster_endpoint" {
+  description = "The Kubernetes API endpoint of the OKE cluster."
+  value       = module.oke.cluster_endpoint
+}
+
+output "oke_node_pool_id" {
+  description = "The OCID of the OKE node pool."
+  value       = module.oke.node_pool_id
+}
+
 output "compute_instance_ids" {
   description = "The OCIDs of the provisioned compute instances."
   value       = module.compute.instance_ids

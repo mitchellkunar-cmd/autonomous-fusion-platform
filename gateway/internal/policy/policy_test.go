@@ -91,7 +91,7 @@ func TestEvaluate_DenyNoRole(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// max_pii_per_request.rego
+// max_pii_per_request.rego  (threshold = 20)
 // ---------------------------------------------------------------------------
 
 func TestEvaluate_AllowUnderPIILimit(t *testing.T) {
@@ -110,19 +110,35 @@ func TestEvaluate_AllowUnderPIILimit(t *testing.T) {
 	}
 }
 
+func TestEvaluate_AllowAtPIILimit(t *testing.T) {
+	e := testEngine(t)
+	d, err := e.Evaluate(context.Background(), Input{
+		SanitizedPrompt: "Process these records",
+		UserRole:        "developer",
+		TotalPIICount:   20,
+		PIIDetected:     []PIIItem{{Category: "ssn", Count: 10}, {Category: "email", Count: 10}},
+	})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if !d.Allowed {
+		t.Errorf("expected allowed with exactly 20 PII items, got denied: %v", d.Reasons)
+	}
+}
+
 func TestEvaluate_DenyOverPIILimit(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Process these records",
 		UserRole:        "developer",
-		TotalPIICount:   6,
-		PIIDetected:     []PIIItem{{Category: "ssn", Count: 4}, {Category: "email", Count: 2}},
+		TotalPIICount:   21,
+		PIIDetected:     []PIIItem{{Category: "ssn", Count: 15}, {Category: "email", Count: 6}},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	if d.Allowed {
-		t.Error("expected denied with 6 PII items")
+		t.Error("expected denied with 21 PII items")
 	}
 	if d.DenyPolicy != "max_pii_per_request" {
 		t.Errorf("expected deny_policy 'max_pii_per_request', got %q", d.DenyPolicy)
@@ -130,7 +146,7 @@ func TestEvaluate_DenyOverPIILimit(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// block_compensation_keywords.rego
+// block_compensation_keywords.rego  (now warn — sanitize-and-forward)
 // ---------------------------------------------------------------------------
 
 func TestEvaluate_AllowCompensationNoPII(t *testing.T) {
@@ -149,7 +165,7 @@ func TestEvaluate_AllowCompensationNoPII(t *testing.T) {
 	}
 }
 
-func TestEvaluate_DenyCompensationWithSSN(t *testing.T) {
+func TestEvaluate_WarnCompensationWithSSN(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Set salary to 120000 for this employee",
@@ -160,16 +176,16 @@ func TestEvaluate_DenyCompensationWithSSN(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for salary with SSN")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for salary with SSN")
 	}
-	if d.DenyPolicy != "block_compensation_keywords" {
-		t.Errorf("expected deny_policy 'block_compensation_keywords', got %q", d.DenyPolicy)
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for compensation + PII combination")
 	}
 }
 
 // ---------------------------------------------------------------------------
-// block_production_credentials.rego
+// block_production_credentials.rego  (now warn — sanitize-and-forward)
 // ---------------------------------------------------------------------------
 
 func TestEvaluate_AllowStagingDatabase(t *testing.T) {
@@ -186,7 +202,7 @@ func TestEvaluate_AllowStagingDatabase(t *testing.T) {
 	}
 }
 
-func TestEvaluate_DenyProdDatabase(t *testing.T) {
+func TestEvaluate_WarnProdDatabase(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Connect to prod.database.example.com and run the migration",
@@ -195,15 +211,15 @@ func TestEvaluate_DenyProdDatabase(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for prod database")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for prod database")
 	}
-	if d.DenyPolicy != "block_production_credentials" {
-		t.Errorf("expected deny_policy 'block_production_credentials', got %q", d.DenyPolicy)
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for production credential pattern")
 	}
 }
 
-func TestEvaluate_DenyProdOracleCloud(t *testing.T) {
+func TestEvaluate_WarnProdOracleCloud(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Call the API at erp-prod.oraclecloud.com/fscmRestApi",
@@ -212,13 +228,16 @@ func TestEvaluate_DenyProdOracleCloud(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for prod oraclecloud")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for prod oraclecloud")
+	}
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for production credential pattern")
 	}
 }
 
 // ---------------------------------------------------------------------------
-// daily_token_quota.rego
+// daily_token_quota.rego  (still a hard block)
 // ---------------------------------------------------------------------------
 
 func TestEvaluate_AllowUnderQuota(t *testing.T) {
@@ -255,7 +274,7 @@ func TestEvaluate_DenyOverQuota(t *testing.T) {
 }
 
 // ---------------------------------------------------------------------------
-// require_review_for_security.rego
+// require_review_for_security.rego  (now warn — sanitize-and-forward)
 // ---------------------------------------------------------------------------
 
 func TestEvaluate_AllowNoSecurityKeywords(t *testing.T) {
@@ -272,7 +291,7 @@ func TestEvaluate_AllowNoSecurityKeywords(t *testing.T) {
 	}
 }
 
-func TestEvaluate_DenySecurityRole(t *testing.T) {
+func TestEvaluate_WarnSecurityRole(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Add the IT security role to the new hire",
@@ -281,15 +300,15 @@ func TestEvaluate_DenySecurityRole(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for security role reference")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for security role reference")
 	}
-	if d.DenyPolicy != "require_review_for_security" {
-		t.Errorf("expected deny_policy 'require_review_for_security', got %q", d.DenyPolicy)
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for security role reference")
 	}
 }
 
-func TestEvaluate_DenyDataAccess(t *testing.T) {
+func TestEvaluate_WarnDataAccess(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "Configure data access for the AP team",
@@ -298,12 +317,15 @@ func TestEvaluate_DenyDataAccess(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for data access reference")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for data access reference")
+	}
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for data access reference")
 	}
 }
 
-func TestEvaluate_DenyGrant(t *testing.T) {
+func TestEvaluate_WarnGrant(t *testing.T) {
 	e := testEngine(t)
 	d, err := e.Evaluate(context.Background(), Input{
 		SanitizedPrompt: "GRANT select privilege on invoices table",
@@ -312,8 +334,11 @@ func TestEvaluate_DenyGrant(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for GRANT statement")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for GRANT statement")
+	}
+	if len(d.Warnings) == 0 {
+		t.Error("expected warnings for GRANT statement")
 	}
 }
 
@@ -403,30 +428,25 @@ deny_test[msg] if {
 }
 
 // ---------------------------------------------------------------------------
-// Multiple deny reasons
+// Multiple warn policies fire together
 // ---------------------------------------------------------------------------
 
-func TestEvaluate_MultiplePoliciesFirstDenyWins(t *testing.T) {
+func TestEvaluate_MultipleWarningsCollected(t *testing.T) {
 	e := testEngine(t)
-	// A request that triggers max_pii AND has prod credentials
-	// The first deny rule checked wins
+	// A request that triggers both prod credentials warn AND security review warn
 	d, err := e.Evaluate(context.Background(), Input{
-		SanitizedPrompt: "Connect to prod.database.example.com",
+		SanitizedPrompt: "GRANT access to prod.database.example.com security role",
 		UserRole:        "developer",
-		TotalPIICount:   10,
-		PIIDetected:     []PIIItem{{Category: "ssn", Count: 10}},
+		TotalPIICount:   2,
+		PIIDetected:     []PIIItem{{Category: "ssn", Count: 2}},
 	})
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if d.Allowed {
-		t.Error("expected denied for multiple violations")
+	if !d.Allowed {
+		t.Error("expected allowed (sanitize-and-forward) for multiple warn triggers")
 	}
-	// Should be one of the deny policies
-	if d.DenyPolicy == "" {
-		t.Error("expected a deny policy name")
-	}
-	if len(d.Reasons) == 0 {
-		t.Error("expected denial reasons")
+	if len(d.Warnings) < 2 {
+		t.Errorf("expected at least 2 warnings, got %d: %v", len(d.Warnings), d.Warnings)
 	}
 }

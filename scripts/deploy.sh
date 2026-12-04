@@ -1,7 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$PROJECT_ROOT"
+
 ENVIRONMENT="${1:-dev}"
+NAMESPACE="${OCI_NAMESPACE:-}"
+REGION="${OCI_REGION:-us-ashburn-1}"
+IMAGE_TAG="${IMAGE_TAG:-latest}"
+
 echo "=== Deploying to ${ENVIRONMENT} ==="
 
 # Validate environment
@@ -10,18 +18,17 @@ if [[ ! "$ENVIRONMENT" =~ ^(dev|staging|prod)$ ]]; then
     exit 1
 fi
 
-# Build gateway
-echo "Building gateway..."
-cd gateway
-CGO_ENABLED=0 GOOS=linux go build -o bin/gateway cmd/gateway/main.go
-cd ..
+# Build Docker images
+echo "Building Docker images..."
+docker compose build
 
-# Build dashboard
-echo "Building dashboard..."
-cd dashboard
-npm ci
-npm run build
-cd ..
+# Push to OCIR (if namespace is set)
+if [[ -n "$NAMESPACE" ]]; then
+    echo "Pushing images to OCIR..."
+    IMAGE_TAG="$IMAGE_TAG" ./scripts/push-to-ocir.sh "$NAMESPACE" "$REGION"
+else
+    echo "Skipping OCIR push (OCI_NAMESPACE not set)"
+fi
 
 # Apply Terraform
 echo "Applying infrastructure changes..."
@@ -37,6 +44,6 @@ else
     echo "Deployment cancelled."
     exit 0
 fi
-cd ../../..
+cd "$PROJECT_ROOT"
 
 echo "=== Deployment to ${ENVIRONMENT} complete ==="

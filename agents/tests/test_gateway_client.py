@@ -6,7 +6,7 @@ import httpx
 import pytest
 import respx
 
-from otbi_agent.gateway_client import GatewayClient
+from common.gateway_client import GatewayClient
 
 
 @pytest.fixture
@@ -41,8 +41,22 @@ class TestGatewayClient:
         client.send_message(system="test", user_message="test")
         request = route.calls[0].request
         assert request.headers["authorization"] == "Bearer test-key-123"
-        assert request.headers["x-user-id"] == "otbi-agent"
+        assert request.headers["x-user-id"] == "agent"
         assert request.headers["anthropic-version"] == "2023-06-01"
+
+    @respx.mock
+    def test_custom_user_id(self) -> None:
+        route = respx.post("http://test-gateway:8080/v1/messages").respond(
+            json={"content": [{"type": "text", "text": "ok"}]}
+        )
+
+        custom_client = GatewayClient(
+            base_url="http://test-gateway:8080", api_key="key", user_id="fbdi-agent"
+        )
+        custom_client.send_message(system="test", user_message="test")
+        request = route.calls[0].request
+        assert request.headers["x-user-id"] == "fbdi-agent"
+        custom_client.close()
 
     @respx.mock
     def test_request_body_shape(self, client: GatewayClient) -> None:
@@ -88,3 +102,8 @@ class TestGatewayClient:
     def test_extract_text_empty(self, client: GatewayClient) -> None:
         assert client.extract_text({"content": []}) == ""
         assert client.extract_text({}) == ""
+
+    def test_backward_compat_import(self) -> None:
+        """Verify the re-export shim at otbi_agent.gateway_client still works."""
+        from otbi_agent.gateway_client import GatewayClient as OldImport
+        assert OldImport is GatewayClient

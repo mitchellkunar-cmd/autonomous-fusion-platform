@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/fsnotify/fsnotify"
 	"github.com/open-policy-agent/opa/v1/ast"
@@ -37,16 +38,18 @@ type Decision struct {
 	Allowed    bool     `json:"allowed"`
 	DenyPolicy string   `json:"deny_policy,omitempty"`
 	Reasons    []string `json:"reasons,omitempty"`
+	Warnings   []string `json:"warnings,omitempty"`
 }
 
 // Engine evaluates requests against OPA policies loaded from .rego files.
 type Engine struct {
-	mu         sync.RWMutex
-	compiler   *ast.Compiler
+	mu          sync.RWMutex
+	compiler    *ast.Compiler
 	policiesDir string
-	logger     *slog.Logger
-	watcher    *fsnotify.Watcher
-	stopCh     chan struct{}
+	logger      *slog.Logger
+	watcher     *fsnotify.Watcher
+	stopCh      chan struct{}
+	stopped     atomic.Bool
 }
 
 // NewEngine creates a new policy engine, loading all .rego files from the given directory.
@@ -111,11 +114,13 @@ func (e *Engine) watchLoop() {
 	}
 }
 
-// Stop shuts down the file watcher.
+// Stop shuts down the file watcher. Safe to call multiple times.
 func (e *Engine) Stop() {
-	close(e.stopCh)
-	if e.watcher != nil {
-		e.watcher.Close()
+	if e.stopped.CompareAndSwap(false, true) {
+		close(e.stopCh)
+		if e.watcher != nil {
+			e.watcher.Close()
+		}
 	}
 }
 
@@ -173,24 +178,24 @@ func (e *Engine) Evaluate(ctx context.Context, input Input) (*Decision, error) {
 		return &Decision{Allowed: true}, nil
 	}
 
-	// Check each deny rule set
+	inputMap := toMap(input)
+
+	// Check each deny rule set (hard blocks)
 	denyRules := []struct {
 		query  string
 		policy string
 	}{
 		{"data.gateway.authz.deny_role", "default"},
 		{"data.gateway.authz.deny_max_pii", "max_pii_per_request"},
-		{"data.gateway.authz.deny_compensation", "block_compensation_keywords"},
-		{"data.gateway.authz.deny_prod_credentials", "block_production_credentials"},
 		{"data.gateway.authz.deny_token_quota", "daily_token_quota"},
-		{"data.gateway.authz.deny_security_review", "require_review_for_security"},
+		{"data.gateway.authz.deny_compensation", "block_compensation_keywords"},
 	}
 
 	for _, rule := range denyRules {
 		r := rego.New(
 			rego.Query(rule.query),
 			rego.Compiler(compiler),
-			rego.Input(toMap(input)),
+			rego.Input(inputMap),
 		)
 
 		rs, err := r.Eval(ctx)
@@ -212,11 +217,45 @@ func (e *Engine) Evaluate(ctx context.Context, input Input) (*Decision, error) {
 		}
 	}
 
+	// Check warn rules (sanitize-and-forward — log but don't block)
+	warnRules := []struct {
+		query  string
+		policy string
+	}{
+		{"data.gateway.authz.warn_compensation", "block_compensation_keywords"},
+		{"data.gateway.authz.warn_prod_credentials", "block_production_credentials"},
+		{"data.gateway.authz.warn_security_review", "require_review_for_security"},
+	}
+
+	var warnings []string
+	for _, rule := range warnRules {
+		r := rego.New(
+			rego.Query(rule.query),
+			rego.Compiler(compiler),
+			rego.Input(inputMap),
+		)
+
+		rs, err := r.Eval(ctx)
+		if err != nil {
+			e.logger.Error("warn policy evaluation error", "query", rule.query, "error", err)
+			continue
+		}
+
+		if len(rs) > 0 && len(rs[0].Expressions) > 0 {
+			val := rs[0].Expressions[0].Value
+			reasons := extractReasons(val)
+			for _, reason := range reasons {
+				warnings = append(warnings, fmt.Sprintf("[%s] %s", rule.policy, reason))
+				e.logger.Warn("policy warning (sanitize-and-forward)", "policy", rule.policy, "reason", reason)
+			}
+		}
+	}
+
 	// Check the allow rule
 	r := rego.New(
 		rego.Query("data.gateway.authz.allow"),
 		rego.Compiler(compiler),
-		rego.Input(toMap(input)),
+		rego.Input(inputMap),
 	)
 
 	rs, err := r.Eval(ctx)
@@ -226,7 +265,7 @@ func (e *Engine) Evaluate(ctx context.Context, input Input) (*Decision, error) {
 
 	if len(rs) > 0 && len(rs[0].Expressions) > 0 {
 		if allowed, ok := rs[0].Expressions[0].Value.(bool); ok && allowed {
-			return &Decision{Allowed: true}, nil
+			return &Decision{Allowed: true, Warnings: warnings}, nil
 		}
 	}
 

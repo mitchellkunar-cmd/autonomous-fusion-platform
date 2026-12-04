@@ -1,0 +1,105 @@
+{
+  "module": "hcm_absence",
+  "display_name": "HCM - Absence Management",
+  "tasks": [
+    {
+      "task_id": "ABS_TYPE",
+      "task_name": "Manage Absence Types",
+      "fsm_path": "Setup and Maintenance > Absence Management > Manage Absence Types",
+      "description": "Creates absence types that classify the nature of worker absences (e.g., Vacation, Sick, Maternity)",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/absenceTypes",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AbsenceTypeName", "type": "string", "description": "Name of the absence type", "max_length": 80},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group", "max_length": 240},
+        {"name": "AbsenceCategory", "type": "string", "description": "Category of absence: Vacation, Sickness, Maternity, Personal"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the absence type", "max_length": 240},
+        {"name": "UnitOfMeasure", "type": "string", "description": "Unit to measure absence duration", "default": "DAYS"},
+        {"name": "DurationAllowedFlag", "type": "boolean", "description": "Whether partial-day durations are allowed", "default": true},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the absence type is active", "default": "A"}
+      ],
+      "valid_values": {
+        "AbsenceCategory": ["Vacation", "Sickness", "Maternity", "Paternity", "Personal", "Other"],
+        "UnitOfMeasure": ["DAYS", "HOURS"]
+      },
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "ABS_PLAN",
+      "task_name": "Manage Absence Plans",
+      "fsm_path": "Setup and Maintenance > Absence Management > Manage Absence Plans",
+      "description": "Creates absence plans that define entitlement rules, carryover limits, and eligibility for absence types",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/absencePlans",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PlanName", "type": "string", "description": "Name of the absence plan", "max_length": 80},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group", "max_length": 240},
+        {"name": "AbsenceTypeName", "type": "string", "description": "Absence type this plan applies to", "max_length": 80},
+        {"name": "PlanType", "type": "string", "description": "Type of plan: Accrual, Qualification, Compensatory"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the absence plan", "max_length": 240},
+        {"name": "EntitlementUnit", "type": "number", "description": "Number of entitlement units per accrual period"},
+        {"name": "CarryoverLimit", "type": "number", "description": "Maximum units that can carry over to next year"},
+        {"name": "MaximumBalance", "type": "number", "description": "Maximum accrued balance allowed"},
+        {"name": "EffectiveStartDate", "type": "date", "description": "Effective start date of the plan"}
+      ],
+      "valid_values": {
+        "PlanType": ["Accrual", "Qualification", "Compensatory"]
+      },
+      "dependencies": ["ABS_TYPE"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "ABS_ACCRUAL",
+      "task_name": "Manage Accrual Plans",
+      "fsm_path": "Setup and Maintenance > Absence Management > Manage Accrual Plans",
+      "description": "Configures accrual-specific plans that define how absence entitlements are earned over time",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/accrualPlans",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "AccrualPlanName", "type": "string", "description": "Name of the accrual plan", "max_length": 80},
+        {"name": "LegislativeDataGroupName", "type": "string", "description": "Legislative data group", "max_length": 240},
+        {"name": "AccrualFrequency", "type": "string", "description": "How often accruals are calculated: Monthly, Biweekly, Annual"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the accrual plan", "max_length": 240},
+        {"name": "AccrualRate", "type": "number", "description": "Number of units accrued per frequency period"},
+        {"name": "WaitingPeriod", "type": "integer", "description": "Number of days before accrual begins after hire"},
+        {"name": "AccrualCeiling", "type": "number", "description": "Maximum accrued balance"},
+        {"name": "CarryoverLimit", "type": "number", "description": "Maximum carry-over from previous period"}
+      ],
+      "valid_values": {
+        "AccrualFrequency": ["Monthly", "Biweekly", "Weekly", "Annual"]
+      },
+      "dependencies": ["ABS_TYPE"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "ABS_REC",
+      "task_name": "Record Absences",
+      "fsm_path": "My Client Groups > Absence Management > Record Absences",
+      "description": "Records individual absence entries for workers against configured absence types",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/absences",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker recording the absence"},
+        {"name": "AbsenceTypeName", "type": "string", "description": "Type of absence being recorded", "max_length": 80},
+        {"name": "StartDate", "type": "date", "description": "Start date of the absence"},
+        {"name": "EndDate", "type": "date", "description": "End date of the absence"}
+      ],
+      "optional_params": [
+        {"name": "Duration", "type": "number", "description": "Duration of the absence in the configured unit of measure"},
+        {"name": "AbsenceReasonName", "type": "string", "description": "Reason for the absence"},
+        {"name": "Comments", "type": "string", "description": "Additional comments about the absence", "max_length": 2000},
+        {"name": "SubmittedDate", "type": "date", "description": "Date the absence was submitted for approval"}
+      ],
+      "valid_values": {},
+      "dependencies": ["ABS_TYPE"],
+      "sequence_order": 30
+    }
+  ]
+}

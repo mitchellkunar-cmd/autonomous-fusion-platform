@@ -1,4 +1,4 @@
-"""Tests for the read-only Fusion REST API client."""
+"""Tests for the Fusion REST API client and per-request factory."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from test_agent.fusion_client import FusionClient
-from test_agent.schemas import ConnectionProfile
+from common.fusion_client import FusionClient, create_fusion_client_from_request
+from common.schemas import ConnectionProfile
 
 
 @pytest.fixture
@@ -23,7 +23,7 @@ def profile() -> ConnectionProfile:
 @pytest.fixture
 def mock_httpx():
     """Patch httpx.Client so no real HTTP calls are made."""
-    with patch("test_agent.fusion_client.httpx.Client") as mock_cls:
+    with patch("common.fusion_client.httpx.Client") as mock_cls:
         mock_client = MagicMock()
         mock_cls.return_value = mock_client
         yield mock_client
@@ -128,3 +128,48 @@ class TestFusionClient:
         client = FusionClient(profile)
         client.close()
         mock_httpx.close.assert_called_once()
+
+
+class TestCreateFusionClientFromRequest:
+
+    def test_returns_client_with_credentials(self, mock_httpx: MagicMock) -> None:
+        client = create_fusion_client_from_request(
+            fusion_base_url="https://fa-test.oraclecloud.com",
+            fusion_username="user",
+            fusion_password="pass",
+        )
+        assert client is not None
+        client.close()
+
+    def test_returns_none_without_url(self, mock_httpx: MagicMock) -> None:
+        with patch("api.config.settings") as mock_settings:
+            mock_settings.fusion_base_url = ""
+            result = create_fusion_client_from_request(
+                fusion_username="user",
+                fusion_password="pass",
+            )
+            assert result is None
+
+    def test_returns_none_without_credentials(self, mock_httpx: MagicMock) -> None:
+        result = create_fusion_client_from_request(
+            fusion_base_url="https://fa-test.oraclecloud.com",
+        )
+        assert result is None
+
+    def test_falls_back_to_env_url(self, mock_httpx: MagicMock) -> None:
+        with patch("api.config.settings") as mock_settings:
+            mock_settings.fusion_base_url = "https://fa-default.oraclecloud.com"
+            client = create_fusion_client_from_request(
+                fusion_username="user",
+                fusion_password="pass",
+            )
+            assert client is not None
+            client.close()
+
+    def test_auth_token_alternative(self, mock_httpx: MagicMock) -> None:
+        client = create_fusion_client_from_request(
+            fusion_base_url="https://fa-test.oraclecloud.com",
+            fusion_auth_token="my-token",
+        )
+        assert client is not None
+        client.close()

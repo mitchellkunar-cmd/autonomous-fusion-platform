@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
+	"strings"
 
 	"github.com/autonomous-fusion/gateway/internal/tokenmap"
 )
@@ -104,27 +105,10 @@ func (s *Sanitizer) Sanitize(text string, tm *tokenmap.TokenMap) *SanitizeResult
 	return result
 }
 
-// replaceAll replaces all occurrences of old with new in s (case-sensitive).
+// replaceAll replaces all occurrences of old with new in s (case-sensitive, UTF-8 safe).
 func replaceAll(s, old, new string) string {
 	if old == "" {
 		return s
 	}
-	result := s
-	for {
-		i := indexOf(result, old)
-		if i < 0 {
-			break
-		}
-		result = result[:i] + new + result[i+len(old):]
-	}
-	return result
-}
-
-func indexOf(s, substr string) int {
-	for i := 0; i <= len(s)-len(substr); i++ {
-		if s[i:i+len(substr)] == substr {
-			return i
-		}
-	}
-	return -1
+	return strings.ReplaceAll(s, old, new)
 }

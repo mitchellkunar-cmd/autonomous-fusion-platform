@@ -1,0 +1,110 @@
+{
+  "module": "hcm_talent",
+  "display_name": "HCM - Talent Management",
+  "tasks": [
+    {
+      "task_id": "TM_GOAL",
+      "task_name": "Manage Goals",
+      "fsm_path": "My Client Groups > Goals and Career Development > Manage Goals",
+      "description": "Creates performance and development goals for workers with target dates and measurement criteria",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/goals",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker the goal is assigned to"},
+        {"name": "GoalName", "type": "string", "description": "Name or title of the goal", "max_length": 400},
+        {"name": "GoalType", "type": "string", "description": "Type of goal: Performance or Development"},
+        {"name": "StartDate", "type": "date", "description": "Start date of the goal period"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Detailed description of the goal", "max_length": 4000},
+        {"name": "TargetCompletionDate", "type": "date", "description": "Target date for completing the goal"},
+        {"name": "MeasurementName", "type": "string", "description": "Name of the success measurement criteria"},
+        {"name": "TargetValue", "type": "number", "description": "Numeric target value for the goal"},
+        {"name": "WeightPercent", "type": "number", "description": "Weight of the goal as a percentage of total goals"},
+        {"name": "StatusCode", "type": "string", "description": "Current status of the goal"}
+      ],
+      "valid_values": {
+        "GoalType": ["Performance", "Development"],
+        "StatusCode": ["NOT_STARTED", "IN_PROGRESS", "COMPLETED", "CANCELLED"]
+      },
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "TM_PERF",
+      "task_name": "Manage Performance Documents",
+      "fsm_path": "My Client Groups > Performance > Manage Performance Documents",
+      "description": "Creates performance review documents linking goals, competencies, and ratings for evaluation cycles",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/performanceDocuments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker being evaluated"},
+        {"name": "DocumentName", "type": "string", "description": "Name of the performance document", "max_length": 240},
+        {"name": "ReviewPeriodStartDate", "type": "date", "description": "Start date of the review period"},
+        {"name": "ReviewPeriodEndDate", "type": "date", "description": "End date of the review period"}
+      ],
+      "optional_params": [
+        {"name": "ManagerPersonId", "type": "integer", "description": "Person ID of the evaluating manager"},
+        {"name": "OverallRating", "type": "string", "description": "Overall performance rating"},
+        {"name": "StatusCode", "type": "string", "description": "Status of the performance document"},
+        {"name": "Comments", "type": "string", "description": "Manager comments on the review", "max_length": 4000}
+      ],
+      "valid_values": {
+        "StatusCode": ["DRAFT", "IN_PROGRESS", "MANAGER_REVIEW", "COMPLETED", "CANCELLED"]
+      },
+      "dependencies": [],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "TM_PROFILE",
+      "task_name": "Manage Talent Profiles",
+      "fsm_path": "My Client Groups > Talent > Manage Talent Profiles",
+      "description": "Creates talent profile entries capturing competencies, certifications, education, and skills for workers",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/talentProfiles",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PersonId", "type": "integer", "description": "ID of the worker"},
+        {"name": "ContentTypeName", "type": "string", "description": "Type of profile content: Competency, Certification, Education, Language, Skill"},
+        {"name": "ContentItemName", "type": "string", "description": "Name of the specific content item", "max_length": 240}
+      ],
+      "optional_params": [
+        {"name": "ProficiencyLevel", "type": "string", "description": "Proficiency or skill level for the content item"},
+        {"name": "DateFrom", "type": "date", "description": "Start date of the talent profile entry"},
+        {"name": "DateTo", "type": "date", "description": "End date of the talent profile entry (null if current)"},
+        {"name": "Comments", "type": "string", "description": "Additional comments", "max_length": 2000}
+      ],
+      "valid_values": {
+        "ContentTypeName": ["Competency", "Certification", "Education", "Language", "Skill", "Award", "Membership"]
+      },
+      "dependencies": [],
+      "sequence_order": 30
+    },
+    {
+      "task_id": "TM_SUCC",
+      "task_name": "Manage Succession Plans",
+      "fsm_path": "My Client Groups > Talent > Manage Succession Plans",
+      "description": "Creates succession plans identifying potential candidates for critical roles and leadership positions",
+      "rest_endpoint": "/hcmRestApi/resources/11.13.18.05/successionPlans",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "PlanName", "type": "string", "description": "Name of the succession plan", "max_length": 240},
+        {"name": "PlanType", "type": "string", "description": "Type of succession plan: Job or Position based"},
+        {"name": "OwnerPersonId", "type": "integer", "description": "Person ID of the plan owner (typically HR or manager)"}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the succession plan", "max_length": 2000},
+        {"name": "JobId", "type": "integer", "description": "Job ID if this is a job-based succession plan"},
+        {"name": "PositionId", "type": "integer", "description": "Position ID if this is a position-based succession plan"},
+        {"name": "IncumbentPersonId", "type": "integer", "description": "Person ID of the current incumbent"},
+        {"name": "StatusCode", "type": "string", "description": "Status of the succession plan"},
+        {"name": "PrivateFlag", "type": "boolean", "description": "Whether the plan is private", "default": true}
+      ],
+      "valid_values": {
+        "PlanType": ["JOB", "POSITION"],
+        "StatusCode": ["ACTIVE", "DRAFT", "CLOSED"]
+      },
+      "dependencies": [],
+      "sequence_order": 40
+    }
+  ]
+}

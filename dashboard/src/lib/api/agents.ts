@@ -4,10 +4,8 @@
  */
 
 const AGENT_URL =
-  process.env.NEXT_PUBLIC_AGENT_URL ?? "http://localhost:8000";
+  process.env.NEXT_PUBLIC_AGENT_URL ?? "/api/agent";
 
-const AGENT_WS_URL =
-  process.env.NEXT_PUBLIC_AGENT_WS_URL ?? "ws://localhost:8000";
 
 async function request<T>(
   path: string,
@@ -45,21 +43,74 @@ export interface AgentHealthResponse {
   gateway_url: string;
 }
 
-export interface FbdiRequest {
+/** Per-request Fusion credentials — included in requests to agents that call Fusion REST APIs. */
+export interface FusionCredentials {
+  fusion_base_url?: string;
+  fusion_username?: string;
+  fusion_password?: string;
+  fusion_auth_token?: string;
+}
+
+export interface FbdiRequest extends FusionCredentials {
   instruction: string;
   output_format?: "json" | "csv";
 }
 
-export interface SetupRequest {
+export interface SetupRequest extends FusionCredentials {
   instruction: string;
   simple?: boolean;
 }
 
-export interface TestRequest {
+export interface TestRequest extends FusionCredentials {
   plan_json?: Record<string, unknown>;
   fbdi_file?: Record<string, unknown>;
   connection?: Record<string, unknown>;
   suite_id?: string;
+}
+
+export interface ChatRequest {
+  instruction: string;
+}
+
+export interface QueryRequest extends FusionCredentials {
+  instruction: string;
+  max_rows?: number;
+}
+
+export interface QueryResult {
+  summary: string;
+  columns: string[];
+  rows: Record<string, unknown>[];
+  row_count: number;
+  tool_calls: Array<{ path: string; params: Record<string, string>; returned: number; has_more: boolean }>;
+}
+
+export interface ActionPlan {
+  method: "POST" | "PUT" | "PATCH" | "DELETE";
+  resource_path: string;
+  payload?: Record<string, unknown> | null;
+  query_params?: Record<string, string> | null;
+  summary: string;
+  risk: "low" | "medium" | "high";
+}
+
+export interface ProposeActionRequest extends FusionCredentials {
+  instruction: string;
+}
+
+export interface ProposeActionResult {
+  proposal: ActionPlan | null;
+  commentary: string;
+  precheck?: string | null;
+}
+
+export interface ExecuteActionRequest extends FusionCredentials {
+  plan: ActionPlan;
+}
+
+export interface ExecuteActionResult {
+  plan: ActionPlan;
+  response: unknown;
 }
 
 export interface StreamMessage {
@@ -96,6 +147,39 @@ export function runTest(body: TestRequest): Promise<{ job_id: string; status: st
   });
 }
 
+export function runChat(body: ChatRequest): Promise<{ job_id: string; status: string }> {
+  return request("/v1/agents/chat", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function runQuery(body: QueryRequest): Promise<{ job_id: string; status: string }> {
+  return request("/v1/agents/query", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+/** Returns the URL the browser should hit to download the Excel workbook for a completed query job. */
+export function getQueryExcelUrl(jobId: string): string {
+  return `${AGENT_URL}/v1/agents/query/${jobId}/excel.xlsx`;
+}
+
+export function proposeAction(body: ProposeActionRequest): Promise<{ job_id: string; status: string }> {
+  return request("/v1/agents/action/propose", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function executeAction(body: ExecuteActionRequest): Promise<{ job_id: string; status: string }> {
+  return request("/v1/agents/action/execute", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export function getJobStatus(jobId: string): Promise<AgentJob> {
   return request<AgentJob>(`/v1/agents/status/${jobId}`);
 }
@@ -106,37 +190,51 @@ export function listJobs(limit?: number): Promise<AgentJob[]> {
 }
 
 // ---------------------------------------------------------------------------
-// WebSocket streaming
+// Job polling (replaces WebSocket streaming for proxy compatibility)
 // ---------------------------------------------------------------------------
 
-export function streamJob(
+export function pollJob(
   jobId: string,
   callbacks: {
     onProgress?: (message: string) => void;
     onComplete?: (data: unknown) => void;
     onError?: (error: string) => void;
   }
-): WebSocket {
-  const ws = new WebSocket(`${AGENT_WS_URL}/v1/agents/stream/${jobId}`);
+): { stop: () => void } {
+  let stopped = false;
+  let prevProgressLen = 0;
 
-  ws.onmessage = (event) => {
-    const msg: StreamMessage = JSON.parse(event.data);
-    switch (msg.type) {
-      case "progress":
-        callbacks.onProgress?.(msg.data as string);
-        break;
-      case "complete":
-        callbacks.onComplete?.(msg.data);
-        break;
-      case "error":
-        callbacks.onError?.(msg.data as string);
-        break;
+  const poll = async () => {
+    while (!stopped) {
+      try {
+        const job = await getJobStatus(jobId);
+
+        // Emit new progress messages
+        if (job.progress && job.progress.length > prevProgressLen) {
+          for (let i = prevProgressLen; i < job.progress.length; i++) {
+            callbacks.onProgress?.(job.progress[i]);
+          }
+          prevProgressLen = job.progress.length;
+        }
+
+        if (job.status === "completed") {
+          callbacks.onComplete?.(job.result);
+          return;
+        }
+        if (job.status === "failed") {
+          callbacks.onError?.(job.error || "Job failed");
+          return;
+        }
+      } catch (err) {
+        callbacks.onError?.(err instanceof Error ? err.message : String(err));
+        return;
+      }
+
+      // Wait 2 seconds before next poll
+      await new Promise((r) => setTimeout(r, 2000));
     }
   };
 
-  ws.onerror = () => {
-    callbacks.onError?.("WebSocket connection failed");
-  };
-
-  return ws;
+  poll();
+  return { stop: () => { stopped = true; } };
 }

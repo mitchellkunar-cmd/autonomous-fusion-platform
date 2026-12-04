@@ -324,6 +324,98 @@
         "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM"
       ],
       "display_name": "Suppliers - Directory"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcAgreementAM",
+      "description": "Purchasing agreements (blanket and contract) including pricing terms, release amounts, and expiration tracking.",
+      "columns": [
+        {"name": "AgreementNumber", "display_name": "Agreement Number", "data_type": "VARCHAR", "description": "Agreement document number.", "folder": "Agreement"},
+        {"name": "AgreementType", "display_name": "Agreement Type", "data_type": "VARCHAR", "description": "Type: Blanket Purchase Agreement or Contract Purchase Agreement.", "folder": "Agreement"},
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier on the agreement.", "folder": "Supplier"},
+        {"name": "AgreedAmount", "display_name": "Agreed Amount", "data_type": "NUMBER", "description": "Total agreed amount.", "folder": "Amounts"},
+        {"name": "ReleasedAmount", "display_name": "Released Amount", "data_type": "NUMBER", "description": "Amount released against the agreement.", "folder": "Amounts"},
+        {"name": "StatusCode", "display_name": "Status Code", "data_type": "VARCHAR", "description": "Agreement status: APPROVED, OPEN, CLOSED.", "folder": "Agreement"},
+        {"name": "ExpirationDate", "display_name": "Expiration Date", "data_type": "DATE", "description": "Agreement expiration date.", "folder": "Dates"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit owning the agreement.", "folder": "Organization"}
+      ],
+      "common_filters": [
+        {"column": "StatusCode", "operator": "=", "typical_values": ["APPROVED"]},
+        {"column": "ExpirationDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM"
+      ],
+      "display_name": "Purchasing Agreements"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcProcureToPayAM",
+      "description": "End-to-end procure-to-pay lifecycle from requisition through receipt to invoice payment.",
+      "columns": [
+        {"name": "RequisitionNumber", "display_name": "Requisition Number", "data_type": "VARCHAR", "description": "Source requisition number.", "folder": "Requisition"},
+        {"name": "PONumber", "display_name": "PO Number", "data_type": "VARCHAR", "description": "Associated purchase order number.", "folder": "Purchase Order"},
+        {"name": "InvoiceNumber", "display_name": "Invoice Number", "data_type": "VARCHAR", "description": "Matched AP invoice number.", "folder": "Invoice"},
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier name.", "folder": "Supplier"},
+        {"name": "OrderedAmount", "display_name": "Ordered Amount", "data_type": "NUMBER", "description": "PO ordered amount.", "folder": "Amounts"},
+        {"name": "ReceivedAmount", "display_name": "Received Amount", "data_type": "NUMBER", "description": "Goods received amount.", "folder": "Amounts"},
+        {"name": "InvoicedAmount", "display_name": "Invoiced Amount", "data_type": "NUMBER", "description": "Invoiced amount.", "folder": "Amounts"},
+        {"name": "PaidAmount", "display_name": "Paid Amount", "data_type": "NUMBER", "description": "Amount paid to supplier.", "folder": "Amounts"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit.", "folder": "Organization"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Transaction currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "BusinessUnitName", "operator": "=", "typical_values": []},
+        {"column": "VendorName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.FinApInvoiceAM"
+      ],
+      "display_name": "Procure to Pay"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcSpendAM",
+      "description": "Spend analysis across suppliers, categories, and business units for procurement optimization.",
+      "columns": [
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier name.", "folder": "Supplier"},
+        {"name": "CategoryName", "display_name": "Category Name", "data_type": "VARCHAR", "description": "Procurement category.", "folder": "Category"},
+        {"name": "SpendAmount", "display_name": "Spend Amount", "data_type": "NUMBER", "description": "Total spend amount.", "folder": "Amounts"},
+        {"name": "InvoiceCount", "display_name": "Invoice Count", "data_type": "NUMBER", "description": "Number of invoices.", "folder": "Metrics"},
+        {"name": "POCount", "display_name": "PO Count", "data_type": "NUMBER", "description": "Number of purchase orders.", "folder": "Metrics"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Spend currency.", "folder": "Amounts"},
+        {"name": "BusinessUnitName", "display_name": "Business Unit Name", "data_type": "VARCHAR", "description": "Business unit.", "folder": "Organization"},
+        {"name": "PeriodName", "display_name": "Period Name", "data_type": "VARCHAR", "description": "Accounting period.", "folder": "Period"}
+      ],
+      "common_filters": [
+        {"column": "PeriodName", "operator": "=", "typical_values": []},
+        {"column": "VendorName", "operator": "=", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM",
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcSupplierAM"
+      ],
+      "display_name": "Spend Analysis"
+    },
+    {
+      "id": "oracle.apps.fscm.model.analytics.applicationModule.PrcPendingChangeAM",
+      "description": "Pending change orders on purchase orders awaiting approval or supplier acknowledgment.",
+      "columns": [
+        {"name": "PONumber", "display_name": "PO Number", "data_type": "VARCHAR", "description": "Purchase order number.", "folder": "Purchase Order"},
+        {"name": "ChangeOrderNumber", "display_name": "Change Order Number", "data_type": "VARCHAR", "description": "Change order sequence number.", "folder": "Change Order"},
+        {"name": "ChangeReason", "display_name": "Change Reason", "data_type": "VARCHAR", "description": "Reason for the change.", "folder": "Change Order"},
+        {"name": "VendorName", "display_name": "Vendor Name", "data_type": "VARCHAR", "description": "Supplier on the PO.", "folder": "Supplier"},
+        {"name": "OriginalAmount", "display_name": "Original Amount", "data_type": "NUMBER", "description": "Original PO amount before change.", "folder": "Amounts"},
+        {"name": "RevisedAmount", "display_name": "Revised Amount", "data_type": "NUMBER", "description": "Revised PO amount after change.", "folder": "Amounts"},
+        {"name": "StatusCode", "display_name": "Status Code", "data_type": "VARCHAR", "description": "Change order status: PENDING_APPROVAL, APPROVED, REJECTED.", "folder": "Change Order"},
+        {"name": "RequestDate", "display_name": "Request Date", "data_type": "DATE", "description": "Date the change was requested.", "folder": "Dates"}
+      ],
+      "common_filters": [
+        {"column": "StatusCode", "operator": "=", "typical_values": ["PENDING_APPROVAL"]},
+        {"column": "RequestDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.fscm.model.analytics.applicationModule.PrcPoHeaderAM"
+      ],
+      "display_name": "Pending Change Orders"
     }
   ]
 }

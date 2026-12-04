@@ -362,6 +362,99 @@
       ],
       "id": "oracle.apps.crm.model.analytics.applicationModule.MktCampaignAM",
       "display_name": "Marketing - Campaigns"
+    },
+    {
+      "id": "oracle.apps.crm.model.analytics.applicationModule.CrmActivityAM",
+      "description": "CRM activity records including tasks, appointments, calls, and emails linked to customers and opportunities.",
+      "columns": [
+        {"name": "ActivityId", "display_name": "Activity ID", "data_type": "NUMBER", "description": "Unique activity identifier.", "folder": "Activity"},
+        {"name": "ActivityType", "display_name": "Activity Type", "data_type": "VARCHAR", "description": "Type: Task, Appointment, Call, Email.", "folder": "Activity"},
+        {"name": "Subject", "display_name": "Subject", "data_type": "VARCHAR", "description": "Subject or title of the activity.", "folder": "Activity"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Associated customer.", "folder": "Customer"},
+        {"name": "OwnerName", "display_name": "Owner Name", "data_type": "VARCHAR", "description": "Activity owner.", "folder": "Activity"},
+        {"name": "StatusCode", "display_name": "Status Code", "data_type": "VARCHAR", "description": "Status: Open, Completed, Cancelled.", "folder": "Activity"},
+        {"name": "DueDate", "display_name": "Due Date", "data_type": "DATE", "description": "Due date for the activity.", "folder": "Dates"},
+        {"name": "CompletionDate", "display_name": "Completion Date", "data_type": "DATE", "description": "Date activity was completed.", "folder": "Dates"},
+        {"name": "Priority", "display_name": "Priority", "data_type": "VARCHAR", "description": "Priority: High, Medium, Low.", "folder": "Activity"}
+      ],
+      "common_filters": [
+        {"column": "StatusCode", "operator": "=", "typical_values": ["Open"]},
+        {"column": "ActivityType", "operator": "=", "typical_values": []},
+        {"column": "DueDate", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.crm.model.analytics.applicationModule.MooOpportunityAM"
+      ],
+      "display_name": "CRM Activities"
+    },
+    {
+      "id": "oracle.apps.crm.model.analytics.applicationModule.CrmInteractionAM",
+      "description": "Customer interaction records tracking all touchpoints including channel, direction, and outcome.",
+      "columns": [
+        {"name": "InteractionId", "display_name": "Interaction ID", "data_type": "NUMBER", "description": "Unique interaction identifier.", "folder": "Interaction"},
+        {"name": "ChannelType", "display_name": "Channel Type", "data_type": "VARCHAR", "description": "Channel: Phone, Email, Chat, Web, Social.", "folder": "Interaction"},
+        {"name": "Direction", "display_name": "Direction", "data_type": "VARCHAR", "description": "Direction: Inbound, Outbound.", "folder": "Interaction"},
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Customer name.", "folder": "Customer"},
+        {"name": "AgentName", "display_name": "Agent Name", "data_type": "VARCHAR", "description": "Agent who handled the interaction.", "folder": "Interaction"},
+        {"name": "StartDateTime", "display_name": "Start Date Time", "data_type": "TIMESTAMP", "description": "Interaction start time.", "folder": "Dates"},
+        {"name": "DurationMinutes", "display_name": "Duration (Minutes)", "data_type": "NUMBER", "description": "Duration in minutes.", "folder": "Metrics"},
+        {"name": "Outcome", "display_name": "Outcome", "data_type": "VARCHAR", "description": "Interaction outcome.", "folder": "Interaction"}
+      ],
+      "common_filters": [
+        {"column": "ChannelType", "operator": "=", "typical_values": []},
+        {"column": "StartDateTime", "operator": "BETWEEN", "typical_values": []}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.crm.model.analytics.applicationModule.SvcServiceRequestAM"
+      ],
+      "display_name": "CRM Interactions"
+    },
+    {
+      "id": "oracle.apps.crm.model.analytics.applicationModule.CrmForecastAM",
+      "description": "Sales forecasting records including pipeline amounts, weighted revenue, and forecast categories.",
+      "columns": [
+        {"name": "ForecastPeriod", "display_name": "Forecast Period", "data_type": "VARCHAR", "description": "Forecast period (e.g., Q1-2026).", "folder": "Forecast"},
+        {"name": "OwnerName", "display_name": "Owner Name", "data_type": "VARCHAR", "description": "Forecast owner (sales rep or manager).", "folder": "Forecast"},
+        {"name": "ForecastCategory", "display_name": "Forecast Category", "data_type": "VARCHAR", "description": "Category: Pipeline, Best Case, Commit, Closed.", "folder": "Forecast"},
+        {"name": "Amount", "display_name": "Amount", "data_type": "NUMBER", "description": "Forecast amount.", "folder": "Amounts"},
+        {"name": "WeightedAmount", "display_name": "Weighted Amount", "data_type": "NUMBER", "description": "Probability-weighted amount.", "folder": "Amounts"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Forecast currency.", "folder": "Amounts"},
+        {"name": "OpportunityCount", "display_name": "Opportunity Count", "data_type": "NUMBER", "description": "Number of opportunities in forecast.", "folder": "Metrics"},
+        {"name": "QuotaAmount", "display_name": "Quota Amount", "data_type": "NUMBER", "description": "Sales quota for the period.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "ForecastPeriod", "operator": "=", "typical_values": []},
+        {"column": "ForecastCategory", "operator": "=", "typical_values": ["Commit"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.crm.model.analytics.applicationModule.MooOpportunityAM"
+      ],
+      "display_name": "CRM Forecasting"
+    },
+    {
+      "id": "oracle.apps.crm.model.analytics.applicationModule.CrmCustomerOverviewAM",
+      "description": "Customer 360 overview combining account details, revenue, open opportunities, and service metrics.",
+      "columns": [
+        {"name": "CustomerName", "display_name": "Customer Name", "data_type": "VARCHAR", "description": "Customer name.", "folder": "Customer"},
+        {"name": "AccountNumber", "display_name": "Account Number", "data_type": "VARCHAR", "description": "Customer account number.", "folder": "Customer"},
+        {"name": "Industry", "display_name": "Industry", "data_type": "VARCHAR", "description": "Customer industry classification.", "folder": "Customer"},
+        {"name": "TotalRevenue", "display_name": "Total Revenue", "data_type": "NUMBER", "description": "Lifetime revenue from customer.", "folder": "Amounts"},
+        {"name": "OpenOpportunityCount", "display_name": "Open Opportunities", "data_type": "NUMBER", "description": "Number of open opportunities.", "folder": "Metrics"},
+        {"name": "OpenOpportunityValue", "display_name": "Open Opportunity Value", "data_type": "NUMBER", "description": "Total value of open opportunities.", "folder": "Amounts"},
+        {"name": "OpenSRCount", "display_name": "Open Service Requests", "data_type": "NUMBER", "description": "Number of open service requests.", "folder": "Metrics"},
+        {"name": "LastActivityDate", "display_name": "Last Activity Date", "data_type": "DATE", "description": "Date of most recent customer interaction.", "folder": "Dates"},
+        {"name": "OwnerName", "display_name": "Account Owner", "data_type": "VARCHAR", "description": "Account owner name.", "folder": "Customer"},
+        {"name": "CurrencyCode", "display_name": "Currency Code", "data_type": "VARCHAR", "description": "Revenue currency.", "folder": "Amounts"}
+      ],
+      "common_filters": [
+        {"column": "Industry", "operator": "=", "typical_values": []},
+        {"column": "TotalRevenue", "operator": ">", "typical_values": ["0"]}
+      ],
+      "related_subject_areas": [
+        "oracle.apps.crm.model.analytics.applicationModule.MooOpportunityAM",
+        "oracle.apps.crm.model.analytics.applicationModule.SvcServiceRequestAM"
+      ],
+      "display_name": "CRM Customer Overview"
     }
   ]
 }

@@ -43,3 +43,59 @@ func TestPatternDetector_NoMatches(t *testing.T) {
 		t.Errorf("expected no matches, got %v", matches)
 	}
 }
+
+func TestPatternDetector_EmployeeID(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect("Employee EMP001 and worker E12345 assigned to project")
+	if ids, ok := matches["employee_id"]; !ok || len(ids) != 2 {
+		t.Errorf("expected 2 employee ID matches, got %v", matches["employee_id"])
+	}
+}
+
+func TestPatternDetector_PersonNameField(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`{"FirstName": "John", "LastName": "Smith", "ManagerName": "Jane Doe"}`)
+	if names, ok := matches["person_name_field"]; !ok || len(names) < 3 {
+		t.Errorf("expected at least 3 person name field matches, got %v", matches["person_name_field"])
+	}
+}
+
+func TestPatternDetector_OrgNameField(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`{"LegalEntityName": "Acme Corporation", "CompanyName": "Globex Inc"}`)
+	if orgs, ok := matches["org_name_field"]; !ok || len(orgs) != 2 {
+		t.Errorf("expected 2 org name field matches, got %v", matches["org_name_field"])
+	}
+}
+
+func TestPatternDetector_DepartmentName_NoMatch(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`{"DepartmentName": "Finance", "TeamName": "Backend"}`)
+	if _, ok := matches["org_name_field"]; ok {
+		t.Errorf("DepartmentName and TeamName should NOT match org_name_field, got %v", matches["org_name_field"])
+	}
+}
+
+func TestPatternDetector_BasicAuth(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`Authorization: Basic YWRtaW46c2VjcmV0`)
+	if auths, ok := matches["basic_auth"]; !ok || len(auths) != 1 {
+		t.Errorf("expected 1 basic auth match, got %v", matches["basic_auth"])
+	}
+}
+
+func TestPatternDetector_PasswordField(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`{"fusion_password": "MyS3cretP@ss!", "other": "data"}`)
+	if pws, ok := matches["password_field"]; !ok || len(pws) != 1 {
+		t.Errorf("expected 1 password field match, got %v", matches["password_field"])
+	}
+}
+
+func TestPatternDetector_PasswordField_MultipleVariants(t *testing.T) {
+	d := NewPatternDetector()
+	matches := d.Detect(`{"password": "abc123", "secret": "xyz789"}`)
+	if pws, ok := matches["password_field"]; !ok || len(pws) != 2 {
+		t.Errorf("expected 2 password field matches, got %v", matches["password_field"])
+	}
+}

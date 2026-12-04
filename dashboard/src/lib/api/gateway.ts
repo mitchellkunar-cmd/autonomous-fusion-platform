@@ -1,10 +1,14 @@
 /**
  * API client for the Secure AI Gateway (port 8080).
  * Handles audit logs, policies, usage stats, and health checks.
+ *
+ * Paths here are relative to the gateway root. The GATEWAY_URL prefix
+ * (default "/api/gw") is prepended automatically, so use gateway-native
+ * paths like "/health", "/v1/audit", etc.
  */
 
 const GATEWAY_URL =
-  process.env.NEXT_PUBLIC_GATEWAY_URL ?? "http://localhost:8080";
+  process.env.NEXT_PUBLIC_GATEWAY_URL ?? "/api/gw";
 
 async function request<T>(
   path: string,
@@ -26,8 +30,8 @@ async function request<T>(
 
 export interface HealthResponse {
   status: string;
-  version: string;
-  uptime: string;
+  version?: string;
+  uptime?: string;
 }
 
 export interface UsageStats {
@@ -38,20 +42,23 @@ export interface UsageStats {
 }
 
 export interface AuditLogEntry {
-  id: string;
+  request_id: string;
   timestamp: string;
-  action: string;
-  user: string;
-  resource: string;
-  status: string;
-  details: Record<string, unknown>;
+  sanitized_prompt: string;
+  user_identifier: string;
+  status_code: number;
+  tokens_input: number;
+  tokens_output: number;
+  masking_actions: unknown[] | null;
+  policy_result: string;
 }
 
 export interface AuditLogsResponse {
-  entries: AuditLogEntry[];
-  total: number;
+  data: AuditLogEntry[];
   page: number;
-  pageSize: number;
+  per_page: number;
+  total: number;
+  total_pages: number;
 }
 
 export interface Policy {
@@ -74,42 +81,39 @@ export function getHealth(): Promise<HealthResponse> {
 }
 
 export function getUsageStats(): Promise<UsageStats> {
-  return request<UsageStats>("/api/v1/stats/usage");
+  // The gateway doesn't have a dedicated stats endpoint yet.
+  // Derive basic stats from the audit log.
+  return getAuditLogs({ per_page: 1 }).then((r) => ({
+    totalRequests: r.total,
+    maskedItems: 0,
+    policyBlocks: 0,
+    activeSessions: 0,
+  }));
 }
 
 export function getAuditLogs(params?: {
   page?: number;
-  pageSize?: number;
-  user?: string;
-  action?: string;
-  status?: string;
-  from?: string;
-  to?: string;
+  per_page?: number;
 }): Promise<AuditLogsResponse> {
   const qs = new URLSearchParams();
   if (params?.page) qs.set("page", String(params.page));
-  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
-  if (params?.user) qs.set("user", params.user);
-  if (params?.action) qs.set("action", params.action);
-  if (params?.status) qs.set("status", params.status);
-  if (params?.from) qs.set("from", params.from);
-  if (params?.to) qs.set("to", params.to);
+  if (params?.per_page) qs.set("per_page", String(params.per_page));
   const suffix = qs.toString() ? `?${qs}` : "";
-  return request<AuditLogsResponse>(`/api/v1/audit/logs${suffix}`);
+  return request<AuditLogsResponse>(`/v1/audit${suffix}`);
 }
 
 export function getPolicies(): Promise<Policy[]> {
-  return request<Policy[]>("/api/v1/policies");
+  return request<Policy[]>("/v1/policies");
 }
 
 export function getPolicy(id: string): Promise<Policy> {
-  return request<Policy>(`/api/v1/policies/${id}`);
+  return request<Policy>(`/v1/policies/${id}`);
 }
 
 export function createPolicy(
   body: Omit<Policy, "id" | "createdAt" | "updatedAt">
 ): Promise<Policy> {
-  return request<Policy>("/api/v1/policies", {
+  return request<Policy>("/v1/policies", {
     method: "POST",
     body: JSON.stringify(body),
   });
@@ -119,12 +123,12 @@ export function updatePolicy(
   id: string,
   body: Partial<Policy>
 ): Promise<Policy> {
-  return request<Policy>(`/api/v1/policies/${id}`, {
+  return request<Policy>(`/v1/policies/${id}`, {
     method: "PUT",
     body: JSON.stringify(body),
   });
 }
 
 export function deletePolicy(id: string): Promise<void> {
-  return request<void>(`/api/v1/policies/${id}`, { method: "DELETE" });
+  return request<void>(`/v1/policies/${id}`, { method: "DELETE" });
 }

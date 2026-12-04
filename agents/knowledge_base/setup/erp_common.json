@@ -1,0 +1,188 @@
+{
+  "module": "erp_common",
+  "display_name": "ERP - Common Foundation",
+  "tasks": [
+    {
+      "task_id": "COM_BU",
+      "task_name": "Manage Business Units",
+      "fsm_path": "Setup and Maintenance > Enterprise Profile > Manage Business Units",
+      "description": "Creates a business unit that represents a distinct operational entity for transactional processing",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/businessUnits",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "BusinessUnitName", "type": "string", "description": "Name of the business unit", "max_length": 240},
+        {"name": "BusinessUnitId", "type": "integer", "description": "Unique identifier for the business unit"},
+        {"name": "LegalEntityName", "type": "string", "description": "Legal entity this business unit belongs to", "max_length": 240},
+        {"name": "PrimaryLedgerName", "type": "string", "description": "Primary ledger associated with the business unit", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Status", "type": "string", "description": "Status of the business unit: Active or Inactive", "default": "Active"},
+        {"name": "ManagerPersonName", "type": "string", "description": "Name of the business unit manager"},
+        {"name": "DefaultSetName", "type": "string", "description": "Default reference data set for the business unit"},
+        {"name": "ProfitCenterSegment", "type": "string", "description": "GL segment value for profit center mapping"}
+      ],
+      "valid_values": {
+        "Status": ["Active", "Inactive"]
+      },
+      "dependencies": ["COM_LE"],
+      "sequence_order": 20
+    },
+    {
+      "task_id": "COM_LE",
+      "task_name": "Manage Legal Entities",
+      "fsm_path": "Setup and Maintenance > Enterprise Profile > Manage Legal Entities",
+      "description": "Creates a legal entity representing a registered legal organization for statutory and financial reporting",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/legalEntities",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LegalEntityName", "type": "string", "description": "Name of the legal entity", "max_length": 240},
+        {"name": "LegalEntityIdentifier", "type": "string", "description": "Unique identifier code for the legal entity", "max_length": 60},
+        {"name": "CountryCode", "type": "string", "description": "ISO country code where the legal entity is registered", "max_length": 2}
+      ],
+      "optional_params": [
+        {"name": "RegistrationNumber", "type": "string", "description": "Legal registration number (e.g., EIN, Company Number)", "max_length": 60},
+        {"name": "StartDate", "type": "date", "description": "Effective start date of the legal entity"},
+        {"name": "LegalEntityType", "type": "string", "description": "Type of legal entity"},
+        {"name": "TaxRegistrationNumber", "type": "string", "description": "Tax registration number for the legal entity", "max_length": 60}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 10
+    },
+    {
+      "task_id": "COM_LOOKUP",
+      "task_name": "Manage Lookups",
+      "fsm_path": "Setup and Maintenance > Application Extensions > Manage Lookups",
+      "description": "Creates or updates lookup types and their values used as predefined lists of values across Oracle Fusion",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/lookups",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LookupType", "type": "string", "description": "Lookup type code that groups related lookup values", "max_length": 30},
+        {"name": "LookupCode", "type": "string", "description": "Individual value code within the lookup type", "max_length": 30},
+        {"name": "Meaning", "type": "string", "description": "Display meaning for the lookup value", "max_length": 80}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the lookup value", "max_length": 240},
+        {"name": "EnabledFlag", "type": "boolean", "description": "Whether the lookup value is active", "default": true},
+        {"name": "StartDateActive", "type": "date", "description": "Date from which the lookup value is active"},
+        {"name": "EndDateActive", "type": "date", "description": "Date after which the lookup value is inactive"},
+        {"name": "Tag", "type": "string", "description": "Optional tag for categorizing lookup values", "max_length": 150}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 5
+    },
+    {
+      "task_id": "COM_VS",
+      "task_name": "Manage Value Sets",
+      "fsm_path": "Setup and Maintenance > Application Extensions > Manage Value Sets",
+      "description": "Creates value sets that define validation rules and lists of values for flexfield segments",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/valueSets",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ValueSetCode", "type": "string", "description": "Code identifying the value set", "max_length": 60},
+        {"name": "Description", "type": "string", "description": "Description of the value set", "max_length": 240},
+        {"name": "ModuleCode", "type": "string", "description": "Application module this value set belongs to", "max_length": 30},
+        {"name": "ValueSetType", "type": "string", "description": "Type of value set: Independent, Dependent, Table, Format Only"}
+      ],
+      "optional_params": [
+        {"name": "DataType", "type": "string", "description": "Data type of values: Character, Number, Date", "default": "Character"},
+        {"name": "MaximumLength", "type": "integer", "description": "Maximum length for character-type value sets"},
+        {"name": "MinimumValue", "type": "string", "description": "Minimum allowed value"},
+        {"name": "MaximumValue", "type": "string", "description": "Maximum allowed value"}
+      ],
+      "valid_values": {
+        "ValueSetType": ["Independent", "Dependent", "Table", "Format Only"],
+        "DataType": ["Character", "Number", "Date"]
+      },
+      "dependencies": [],
+      "sequence_order": 6
+    },
+    {
+      "task_id": "COM_DFF",
+      "task_name": "Manage Descriptive Flexfields",
+      "fsm_path": "Setup and Maintenance > Application Extensions > Manage Descriptive Flexfields",
+      "description": "Configures descriptive flexfields (DFFs) to capture additional attributes on standard Oracle Fusion objects",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/descriptiveFlexfields",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "ApplicationId", "type": "integer", "description": "Application ID owning the descriptive flexfield"},
+        {"name": "DescriptiveFlexfieldCode", "type": "string", "description": "Code of the descriptive flexfield", "max_length": 40},
+        {"name": "ContextSegmentName", "type": "string", "description": "Name of the context segment", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the DFF configuration", "max_length": 240},
+        {"name": "ContextDisplayType", "type": "string", "description": "How context values are displayed: Hidden, Text Field, List of Values"},
+        {"name": "FreezeFlexDefinitionFlag", "type": "boolean", "description": "Whether the flex definition is frozen", "default": false}
+      ],
+      "valid_values": {
+        "ContextDisplayType": ["Hidden", "Text Field", "List of Values"]
+      },
+      "dependencies": ["COM_VS"],
+      "sequence_order": 8
+    },
+    {
+      "task_id": "COM_LOC",
+      "task_name": "Manage Locations",
+      "fsm_path": "Setup and Maintenance > Workforce Structures > Manage Locations",
+      "description": "Creates physical or logical locations used across Oracle Fusion for address and geographic purposes",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/locations",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "LocationName", "type": "string", "description": "Name of the location", "max_length": 60},
+        {"name": "LocationCode", "type": "string", "description": "Short code for the location", "max_length": 60},
+        {"name": "CountryCode", "type": "string", "description": "ISO country code for the location address", "max_length": 2}
+      ],
+      "optional_params": [
+        {"name": "AddressLine1", "type": "string", "description": "First line of the street address", "max_length": 240},
+        {"name": "AddressLine2", "type": "string", "description": "Second line of the street address", "max_length": 240},
+        {"name": "City", "type": "string", "description": "City of the location", "max_length": 30},
+        {"name": "State", "type": "string", "description": "State or province", "max_length": 120},
+        {"name": "PostalCode", "type": "string", "description": "Postal or zip code", "max_length": 30},
+        {"name": "ActiveStatus", "type": "string", "description": "Whether the location is active", "default": "A"}
+      ],
+      "valid_values": {
+        "ActiveStatus": ["A", "I"]
+      },
+      "dependencies": [],
+      "sequence_order": 3
+    },
+    {
+      "task_id": "COM_SET",
+      "task_name": "Manage Set Assignments",
+      "fsm_path": "Setup and Maintenance > Application Extensions > Manage Set Assignments",
+      "description": "Assigns reference data sets to business units to control which shared reference data is accessible",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/setAssignments",
+      "http_method": "POST",
+      "required_params": [
+        {"name": "SetCode", "type": "string", "description": "Code of the reference data set", "max_length": 30},
+        {"name": "BusinessUnitName", "type": "string", "description": "Business unit to assign the set to", "max_length": 240},
+        {"name": "DeterminantCode", "type": "string", "description": "Determinant code for the set assignment", "max_length": 30}
+      ],
+      "optional_params": [
+        {"name": "Description", "type": "string", "description": "Description of the set assignment", "max_length": 240},
+        {"name": "StartDate", "type": "date", "description": "Effective start date of the assignment"},
+        {"name": "EndDate", "type": "date", "description": "Effective end date of the assignment"}
+      ],
+      "valid_values": {},
+      "dependencies": ["COM_BU"],
+      "sequence_order": 25
+    },
+    {
+      "task_id": "COM_ENTERPRISE",
+      "task_name": "Manage Enterprise",
+      "fsm_path": "Setup and Maintenance > Enterprise Profile > Manage Enterprise",
+      "description": "Retrieves enterprise-level configuration including name, country, and corporate structure",
+      "rest_endpoint": "/fscmRestApi/resources/11.13.18.05/enterpriseInformation",
+      "http_method": "GET",
+      "required_params": [],
+      "optional_params": [
+        {"name": "fields", "type": "string", "description": "Comma-separated list of fields to return"},
+        {"name": "onlyData", "type": "boolean", "description": "Return only data without metadata", "default": true}
+      ],
+      "valid_values": {},
+      "dependencies": [],
+      "sequence_order": 1
+    }
+  ]
+}

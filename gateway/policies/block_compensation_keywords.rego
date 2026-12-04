@@ -2,11 +2,22 @@ package gateway.authz
 
 import rego.v1
 
-# Deny if prompt contains compensation-related keywords combined with person identifiers
+# Hard block on any prompt that mentions compensation/payroll keywords.
+# Rationale: salary, bonus, and pay data is sensitive even without
+# person identifiers attached — knowing salary BANDS or comp STRUCTURE
+# is itself confidential. Block before sanitization.
 deny_compensation[msg] if {
 	has_compensation_keyword
+	msg := "prompt contains compensation/payroll keywords — blocked by policy block_compensation_keywords"
+}
+
+# Belt-and-suspenders warn rule: if deny somehow doesn't fire (e.g., policy
+# disabled) but the request still combines comp keywords with person PII,
+# log a warning before forwarding.
+warn_compensation[msg] if {
+	has_compensation_keyword
 	has_person_identifier
-	msg := "prompt contains compensation data combined with person identifiers"
+	msg := "prompt contains compensation data combined with person identifiers — PII sanitized and forwarded"
 }
 
 has_compensation_keyword if {

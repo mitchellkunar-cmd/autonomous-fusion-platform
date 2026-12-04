@@ -26,7 +26,7 @@ func captureUser(user **User) http.Handler {
 // ---------------------------------------------------------------------------
 
 func TestAuthenticate_ValidAPIKey(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	plaintext, _, _ := ks.GenerateKey("test-user", false)
 	mw := testMiddleware(ks)
 
@@ -50,7 +50,7 @@ func TestAuthenticate_ValidAPIKey(t *testing.T) {
 }
 
 func TestAuthenticate_InvalidAPIKey(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	ks.GenerateKey("test", false)
 	mw := testMiddleware(ks)
 
@@ -69,7 +69,7 @@ func TestAuthenticate_InvalidAPIKey(t *testing.T) {
 }
 
 func TestAuthenticate_RevokedAPIKey(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	plaintext, key, _ := ks.GenerateKey("test", false)
 	ks.RevokeKey(key.ID)
 	mw := testMiddleware(ks)
@@ -89,7 +89,7 @@ func TestAuthenticate_RevokedAPIKey(t *testing.T) {
 }
 
 func TestAuthenticate_MissingAuthHeader(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	mw := testMiddleware(ks)
 
 	handler := mw.Authenticate(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +106,7 @@ func TestAuthenticate_MissingAuthHeader(t *testing.T) {
 }
 
 func TestAuthenticate_NonBearerFormat(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	mw := testMiddleware(ks)
 
 	handler := mw.Authenticate(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -124,7 +124,7 @@ func TestAuthenticate_NonBearerFormat(t *testing.T) {
 }
 
 func TestAuthenticate_AdminKeyGetsAdminRole(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	plaintext, _, _ := ks.GenerateKey("admin-user", true)
 	mw := testMiddleware(ks)
 
@@ -145,7 +145,7 @@ func TestAuthenticate_AdminKeyGetsAdminRole(t *testing.T) {
 }
 
 func TestAuthenticate_RegularKeyGetsDeveloperRole(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	plaintext, _, _ := ks.GenerateKey("dev-user", false)
 	mw := testMiddleware(ks)
 
@@ -166,7 +166,7 @@ func TestAuthenticate_RegularKeyGetsDeveloperRole(t *testing.T) {
 }
 
 func TestAuthenticate_SetsKeyIDOnUser(t *testing.T) {
-	ks := testKeyStore()
+	ks := testKeyStore(t)
 	plaintext, apiKey, _ := ks.GenerateKey("test", false)
 	mw := testMiddleware(ks)
 

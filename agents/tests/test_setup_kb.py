@@ -32,13 +32,13 @@ class TestSetupKBIntegrity:
 
     def test_all_tasks_have_required_params(self, setup_kb: SetupKnowledgeBase) -> None:
         for task in setup_kb.get_all_tasks():
-            assert len(task.required_params) > 0 or task.http_method == "PATCH", (
-                f"Task {task.task_id} has no required params and is not a PATCH"
+            assert len(task.required_params) > 0 or task.http_method in ("PATCH", "GET"), (
+                f"Task {task.task_id} has no required params and is not a PATCH/GET"
             )
 
     def test_all_tasks_have_rest_endpoint(self, setup_kb: SetupKnowledgeBase) -> None:
         for task in setup_kb.get_all_tasks():
-            assert task.rest_endpoint.startswith("/fscmRestApi/"), (
+            assert task.rest_endpoint.startswith("/fscmRestApi/") or task.rest_endpoint.startswith("/hcmRestApi/"), (
                 f"Task {task.task_id} has invalid endpoint: {task.rest_endpoint}"
             )
 

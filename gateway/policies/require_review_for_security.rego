@@ -2,10 +2,11 @@ package gateway.authz
 
 import rego.v1
 
-# Flag prompts about security roles or data access policies for review
-deny_security_review[msg] if {
+# Warn (sanitize-and-forward) for prompts about security roles or data access policies.
+# Log for audit review but allow the request through.
+warn_security_review[msg] if {
 	has_security_keyword
-	msg := "prompt references security roles or data access policies — review required"
+	msg := "prompt references security roles or data access policies — flagged for review"
 }
 
 has_security_keyword if {

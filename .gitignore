@@ -51,3 +51,8 @@ build/
 
 # Logs
 *.log
+
+# Local state / artifacts
+infra/**/terraform.tfstate*
+infra/environments/dev/NUL
+*.tsbuildinfo

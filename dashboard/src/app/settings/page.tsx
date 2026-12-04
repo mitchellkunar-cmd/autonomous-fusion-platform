@@ -6,14 +6,6 @@ import type { HealthResponse, AgentHealthResponse } from "@/lib/api";
 
 type Tab = "connections" | "api-keys" | "system";
 
-interface ConnectionProfile {
-  id: string;
-  name: string;
-  base_url: string;
-  username: string;
-  status: "connected" | "disconnected" | "unknown";
-}
-
 interface ApiKeyEntry {
   id: string;
   name: string;
@@ -24,299 +16,176 @@ interface ApiKeyEntry {
 
 export default function SettingsPage() {
   const [tab, setTab] = useState<Tab>("connections");
-  const [gatewayHealth, setGatewayHealth] = useState<HealthResponse | null>(
-    null
-  );
-  const [agentHealth, setAgentHealth] =
-    useState<AgentHealthResponse | null>(null);
-
-  // Placeholder data
-  const [connections] = useState<ConnectionProfile[]>([
-    {
-      id: "1",
-      name: "Production",
-      base_url: "https://fa-xxxx.oraclecloud.com",
-      username: "fusion_admin",
-      status: "connected",
-    },
-    {
-      id: "2",
-      name: "Sandbox",
-      base_url: "https://fa-test.oraclecloud.com",
-      username: "test_admin",
-      status: "disconnected",
-    },
-  ]);
+  const [gatewayHealth, setGatewayHealth] = useState<HealthResponse | null>(null);
+  const [agentHealth, setAgentHealth] = useState<AgentHealthResponse | null>(null);
 
   const [apiKeys] = useState<ApiKeyEntry[]>([
-    {
-      id: "1",
-      name: "Dashboard",
-      prefix: "afp_dash_",
-      created: "2026-01-15",
-      lastUsed: "2026-02-24",
-    },
-    {
-      id: "2",
-      name: "CI/CD Pipeline",
-      prefix: "afp_cicd_",
-      created: "2026-02-01",
-      lastUsed: "2026-02-23",
-    },
+    { id: "1", name: "Dashboard", prefix: "afp_dash_", created: "2026-01-15", lastUsed: "2026-02-24" },
+    { id: "2", name: "CI/CD Pipeline", prefix: "afp_cicd_", created: "2026-02-01", lastUsed: "2026-02-23" },
   ]);
-
-  const [showAddConnection, setShowAddConnection] = useState(false);
-  const [newConn, setNewConn] = useState({
-    name: "",
-    base_url: "",
-    username: "",
-    password: "",
-  });
 
   useEffect(() => {
     getHealth().then(setGatewayHealth).catch(() => {});
     getAgentHealth().then(setAgentHealth).catch(() => {});
   }, []);
 
-  const tabClass = (t: Tab) =>
-    `px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-      tab === t
-        ? "border-indigo-500 text-indigo-400"
-        : "border-transparent text-gray-500 hover:text-gray-300"
-    }`;
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "connections", label: "Fusion Connections" },
+    { key: "api-keys", label: "API Keys" },
+    { key: "system", label: "System" },
+  ];
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-white">Settings</h1>
-      <p className="mt-1 text-sm text-gray-400">
-        Manage connections, API keys, and system configuration
-      </p>
-
-      {/* Tabs */}
-      <div className="mt-6 flex border-b border-gray-800">
-        <button
-          className={tabClass("connections")}
-          onClick={() => setTab("connections")}
-        >
-          Fusion Connections
-        </button>
-        <button
-          className={tabClass("api-keys")}
-          onClick={() => setTab("api-keys")}
-        >
-          API Keys
-        </button>
-        <button
-          className={tabClass("system")}
-          onClick={() => setTab("system")}
-        >
-          System
-        </button>
+      <div className="mb-8">
+        <h1 className="font-heading text-xl font-bold text-text-primary">Settings</h1>
+        <p className="mt-1 text-sm text-text-muted">Manage connections, API keys, and system configuration</p>
       </div>
 
-      {/* Connections Tab */}
+      <div className="flex gap-0 border-b border-border mb-6">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            className={`px-4 py-2.5 text-sm font-medium transition-colors ${
+              tab === t.key
+                ? "text-text-primary border-b-2 border-accent -mb-px"
+                : "text-text-faint hover:text-text-muted"
+            }`}
+            onClick={() => setTab(t.key)}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Connections */}
       {tab === "connections" && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-400">
-              Oracle Fusion Cloud connection profiles
+        <div className="card max-w-2xl">
+          <h3 className="font-heading text-sm font-semibold text-text-primary mb-2">
+            Per-Session Fusion Credentials
+          </h3>
+          <p className="text-sm text-text-muted leading-relaxed">
+            Fusion credentials are entered per-session in the Agent Workspace.
+            Click &quot;Connect Fusion&quot; in the workspace header to connect.
+          </p>
+          <div className="mt-4 rounded-card border border-border bg-bg p-4">
+            <p className="text-xs font-medium text-text-secondary mb-1">Zero-persistence credential handling</p>
+            <p className="text-xs text-text-muted leading-relaxed">
+              Credentials are sent with each request and discarded immediately.
+              Never stored on the server, in the database, or in browser storage.
             </p>
-            <button
-              className="btn-primary text-xs"
-              onClick={() => setShowAddConnection(true)}
-            >
-              Add Connection
-            </button>
           </div>
-
-          {showAddConnection && (
-            <div className="card mt-4">
-              <h3 className="card-header">New Connection</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <input
-                  className="input"
-                  placeholder="Connection name"
-                  value={newConn.name}
-                  onChange={(e) =>
-                    setNewConn({ ...newConn, name: e.target.value })
-                  }
-                />
-                <input
-                  className="input"
-                  placeholder="Base URL (e.g. https://fa-xxxx.oraclecloud.com)"
-                  value={newConn.base_url}
-                  onChange={(e) =>
-                    setNewConn({ ...newConn, base_url: e.target.value })
-                  }
-                />
-                <input
-                  className="input"
-                  placeholder="Username"
-                  value={newConn.username}
-                  onChange={(e) =>
-                    setNewConn({ ...newConn, username: e.target.value })
-                  }
-                />
-                <input
-                  className="input"
-                  type="password"
-                  placeholder="Password"
-                  value={newConn.password}
-                  onChange={(e) =>
-                    setNewConn({ ...newConn, password: e.target.value })
-                  }
-                />
-              </div>
-              <div className="mt-4 flex gap-2">
-                <button className="btn-primary text-xs">Test & Save</button>
-                <button
-                  className="btn-secondary text-xs"
-                  onClick={() => setShowAddConnection(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-4 space-y-3">
-            {connections.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between rounded-lg border border-gray-800 bg-gray-900 p-4"
-              >
-                <div>
-                  <p className="text-sm font-medium text-white">{c.name}</p>
-                  <p className="text-xs text-gray-500">
-                    {c.base_url} &middot; {c.username}
-                  </p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span
-                    className={
-                      c.status === "connected" ? "badge-green" : "badge-red"
-                    }
-                  >
-                    {c.status}
-                  </span>
-                  <button className="text-xs text-gray-500 hover:text-gray-300">
-                    Edit
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="mt-4 text-xs text-text-faint">
+            Default Fusion base URL can be configured via{" "}
+            <code className="font-mono text-text-muted bg-bg px-1 py-0.5 rounded border border-border text-[11px]">
+              AGENT_FUSION_BASE_URL
+            </code>{" "}
+            environment variable.
+          </p>
         </div>
       )}
 
-      {/* API Keys Tab */}
+      {/* API Keys */}
       {tab === "api-keys" && (
-        <div className="mt-6">
-          <div className="flex items-center justify-between">
-            <p className="text-sm text-gray-400">
-              API keys for gateway and agent service authentication
-            </p>
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <p className="text-sm text-text-muted">API keys for gateway and agent service authentication</p>
             <button className="btn-primary text-xs">Generate Key</button>
           </div>
-
-          <div className="mt-4 overflow-x-auto rounded-lg border border-gray-800">
-            <table className="min-w-full divide-y divide-gray-800 text-sm">
-              <thead className="bg-gray-900">
-                <tr>
-                  <th className="px-4 py-3 text-left text-gray-400">Name</th>
-                  <th className="px-4 py-3 text-left text-gray-400">Prefix</th>
-                  <th className="px-4 py-3 text-left text-gray-400">
-                    Created
-                  </th>
-                  <th className="px-4 py-3 text-left text-gray-400">
-                    Last Used
-                  </th>
-                  <th className="px-4 py-3 text-left text-gray-400">
-                    Actions
-                  </th>
+          <div className="rounded-card border border-border overflow-x-auto">
+            <table className="min-w-full text-sm">
+              <thead>
+                <tr className="border-b border-border">
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Name</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Key Prefix</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Created</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Last Used</th>
+                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-text-faint">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-800/50">
+              <tbody>
                 {apiKeys.map((k) => (
-                  <tr key={k.id} className="hover:bg-gray-900/50">
-                    <td className="px-4 py-3 text-gray-300">{k.name}</td>
-                    <td className="px-4 py-3 font-mono text-xs text-gray-500">
-                      {k.prefix}****
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
-                      {k.created}
-                    </td>
-                    <td className="px-4 py-3 text-xs text-gray-500">
-                      {k.lastUsed}
-                    </td>
+                  <tr key={k.id} className="border-b border-border last:border-b-0">
+                    <td className="px-4 py-3 text-sm font-medium text-text-primary">{k.name}</td>
                     <td className="px-4 py-3">
-                      <button className="text-xs text-red-400 hover:text-red-300">
-                        Revoke
-                      </button>
+                      <code className="font-mono text-xs text-text-muted bg-bg px-1.5 py-0.5 rounded border border-border">{k.prefix}****</code>
                     </td>
+                    <td className="px-4 py-3 text-xs text-text-faint">{k.created}</td>
+                    <td className="px-4 py-3 text-xs text-text-faint">{k.lastUsed}</td>
+                    <td className="px-4 py-3"><button className="btn-danger text-xs">Revoke</button></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          <p className="mt-3 text-xs text-text-faint">Keys are shown once at creation. Store them securely.</p>
         </div>
       )}
 
-      {/* System Tab */}
+      {/* System */}
       {tab === "system" && (
-        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-card-gap lg:grid-cols-2">
+          {/* Gateway */}
           <div className="card">
-            <h3 className="card-header">Gateway Service</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-heading text-sm font-semibold text-text-primary">Gateway Service</h3>
+              {gatewayHealth && (
+                <div className="flex items-center gap-1.5">
+                  <div className="dot dot-ok" />
+                  <span className="text-xs text-text-faint">Live</span>
+                </div>
+              )}
+            </div>
             {gatewayHealth ? (
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Status</span>
-                  <span className="badge-green">{gatewayHealth.status}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Version</span>
-                  <span className="text-gray-300">
-                    {gatewayHealth.version ?? "N/A"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Uptime</span>
-                  <span className="text-gray-300">
-                    {gatewayHealth.uptime ?? "N/A"}
-                  </span>
-                </div>
+              <div className="space-y-2">
+                {[
+                  { label: "Status", value: gatewayHealth.status },
+                  { label: "Version", value: gatewayHealth.version ?? "N/A" },
+                  { label: "Uptime", value: gatewayHealth.uptime ?? "N/A" },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between rounded-card bg-bg px-3 py-2 border border-border">
+                    <span className="text-xs text-text-faint">{row.label}</span>
+                    <span className="text-xs text-text-secondary font-mono">{row.value}</span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">
-                Unable to reach gateway service
-              </p>
+              <div className="flex items-center gap-2 rounded-card bg-bg px-3 py-3 border border-border">
+                <div className="dot dot-err" />
+                <span className="text-xs text-text-faint">Unable to reach gateway</span>
+              </div>
             )}
           </div>
+
+          {/* Agent Service */}
           <div className="card">
-            <h3 className="card-header">Agent Service</h3>
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-heading text-sm font-semibold text-text-primary">Agent Service</h3>
+              {agentHealth && (
+                <div className="flex items-center gap-1.5">
+                  <div className="dot dot-ok" />
+                  <span className="text-xs text-text-faint">Live</span>
+                </div>
+              )}
+            </div>
             {agentHealth ? (
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Status</span>
-                  <span className="badge-green">{agentHealth.status}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Agents</span>
-                  <span className="text-gray-300">
-                    {agentHealth.agents?.join(", ") ?? "N/A"}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-gray-400">Gateway URL</span>
-                  <span className="font-mono text-xs text-gray-300">
-                    {agentHealth.gateway_url}
-                  </span>
-                </div>
+              <div className="space-y-2">
+                {[
+                  { label: "Status", value: agentHealth.status },
+                  { label: "Agents", value: agentHealth.agents?.join(", ") ?? "N/A" },
+                  { label: "Gateway URL", value: agentHealth.gateway_url },
+                ].map((row) => (
+                  <div key={row.label} className="flex items-center justify-between rounded-card bg-bg px-3 py-2 border border-border">
+                    <span className="text-xs text-text-faint">{row.label}</span>
+                    <span className="text-xs text-text-secondary font-mono">{row.value}</span>
+                  </div>
+                ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-500">
-                Unable to reach agent service
-              </p>
+              <div className="flex items-center gap-2 rounded-card bg-bg px-3 py-3 border border-border">
+                <div className="dot dot-err" />
+                <span className="text-xs text-text-faint">Unable to reach agent service</span>
+              </div>
             )}
           </div>
         </div>

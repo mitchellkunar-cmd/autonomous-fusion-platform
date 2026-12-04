@@ -37,7 +37,7 @@ variable "vcn_cidr" {
 variable "compute_shape" {
   description = "The OCI compute instance shape for gateway nodes."
   type        = string
-  default     = "VM.Standard.E4.Flex"
+  default     = "VM.Standard.E5.Flex"
 }
 
 variable "compute_instance_count" {
@@ -80,6 +80,41 @@ variable "cache_memory_in_gbs" {
   description = "The memory allocation in GBs per Redis cache node."
   type        = number
   default     = 2
+}
+
+variable "kubernetes_version" {
+  description = "The Kubernetes version for the OKE cluster."
+  type        = string
+  default     = "v1.34.2"
+}
+
+variable "oke_node_shape" {
+  description = "The compute shape for OKE worker nodes."
+  type        = string
+  default     = "VM.Standard.E5.Flex"
+}
+
+variable "oke_node_ocpus" {
+  description = "The number of OCPUs per OKE worker node."
+  type        = number
+  default     = 1
+}
+
+variable "oke_node_memory_in_gbs" {
+  description = "The memory in GBs per OKE worker node."
+  type        = number
+  default     = 16
+}
+
+variable "oke_node_count" {
+  description = "The number of OKE worker nodes."
+  type        = number
+  default     = 2
+}
+
+variable "oke_node_image_id" {
+  description = "The OCID of the OKE-optimized OS image for worker nodes."
+  type        = string
 }
 
 variable "audit_bucket_name" {
